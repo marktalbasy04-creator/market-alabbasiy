@@ -6,6 +6,9 @@ let isAdmin = false;
 let toastTimer = null;
 let refreshTimer = null;
 
+const DEFAULT_INSTAPAY_URL =
+  "https://ipn.eg/S/ahmedakaram/instapay/5cphTb";
+
 const defaultState = {
   name: "العباسي ماركت",
   subtitle: "أهلاً وسهلاً بكم",
@@ -21,7 +24,13 @@ const defaultState = {
     { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
   ],
   wallets: [],
-  instapay: []
+  instapay: [
+    {
+      name: "العباسي ماركت",
+      ipa: "ahmedakaram@instapay",
+      url: DEFAULT_INSTAPAY_URL
+    }
+  ]
 };
 
 const buttonClasses = [
@@ -36,10 +45,15 @@ const buttonClasses = [
 function showToast(message) {
   const el = $("toast");
   if (!el) return;
+
   el.textContent = message;
   el.classList.add("show");
+
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
+
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 5000);
 }
 
 async function api(url, options = {}) {
@@ -52,6 +66,7 @@ async function api(url, options = {}) {
   });
 
   let data = {};
+
   try {
     data = await res.json();
   } catch {}
@@ -66,6 +81,7 @@ async function api(url, options = {}) {
 function openDialog(id) {
   const dialog = $(id);
   if (!dialog) return;
+
   if (typeof dialog.showModal === "function") {
     if (!dialog.open) dialog.showModal();
   } else {
@@ -76,6 +92,7 @@ function openDialog(id) {
 function closeDialog(id) {
   const dialog = $(id);
   if (!dialog) return;
+
   if (typeof dialog.close === "function") {
     dialog.close();
   } else {
@@ -90,7 +107,9 @@ function normalizeState(state) {
   };
 
   result.customLine =
-    typeof result.customLine === "string" ? result.customLine : "";
+    typeof result.customLine === "string"
+      ? result.customLine
+      : "";
 
   result.sections = Array.isArray(result.sections)
     ? result.sections
@@ -108,26 +127,38 @@ function normalizeState(state) {
   result.sections = result.sections.slice(0, 6);
 
   result.sections.forEach(section => {
-    if (!Array.isArray(section.items)) section.items = [];
+    if (!Array.isArray(section.items)) {
+      section.items = [];
+    }
   });
 
-  // تحديث أسماء وأيقونات الأزرار مع الحفاظ على محتويات الأقسام.
   const updateButton = (index, title, icon, type) => {
     const section = result.sections[index];
+
     section.title = title;
     section.icon = icon;
+
     if (type) section.type = type;
   };
 
   updateButton(0, "عروض العباسي", "🏷️");
-  // الزر الثاني يظل كما هو وقابلًا للتعديل.
   updateButton(2, "دليفري", "🛵");
   updateButton(3, "الموقع", "🌐");
   updateButton(4, "فودافون كاش", "📱", "vodafone");
   updateButton(5, "إنستا باي", "IP", "instapay");
 
-  result.wallets = Array.isArray(result.wallets) ? result.wallets : [];
-  result.instapay = Array.isArray(result.instapay) ? result.instapay : [];
+  result.wallets = Array.isArray(result.wallets)
+    ? result.wallets
+    : [];
+
+  result.instapay = Array.isArray(result.instapay)
+    ? result.instapay
+    : [];
+
+  // إضافة حساب إنستا باي الافتراضي إذا لم توجد حسابات محفوظة.
+  if (result.instapay.length === 0) {
+    result.instapay = structuredClone(defaultState.instapay);
+  }
 
   return result;
 }
@@ -137,9 +168,17 @@ function render() {
 
   document.title = siteState.name || "المحل";
 
-  if ($("storeName")) $("storeName").textContent = siteState.name || "";
-  if ($("storeSubtitle")) $("storeSubtitle").textContent = siteState.subtitle || "";
-  if ($("footerName")) $("footerName").textContent = siteState.name || "";
+  if ($("storeName")) {
+    $("storeName").textContent = siteState.name || "";
+  }
+
+  if ($("storeSubtitle")) {
+    $("storeSubtitle").textContent = siteState.subtitle || "";
+  }
+
+  if ($("footerName")) {
+    $("footerName").textContent = siteState.name || "";
+  }
 
   const customLine = $("customLine");
 
@@ -172,18 +211,33 @@ function render() {
     const wrap = document.createElement("div");
 
     const btn = document.createElement("button");
-    btn.className = `section-button ${buttonClasses[index] || ""}`;
-    btn.style.setProperty("--button-color", siteState.color || "#174c91");
-    btn.setAttribute("aria-expanded", String(window.openSection === index));
+
+    btn.className =
+      `section-button ${buttonClasses[index] || ""}`;
+
+    btn.style.setProperty(
+      "--button-color",
+      siteState.color || "#174c91"
+    );
+
+    btn.setAttribute(
+      "aria-expanded",
+      String(window.openSection === index)
+    );
 
     btn.innerHTML =
       '<span class="symbol"></span><span class="section-title"></span><span class="arrow">⌄</span>';
 
-    btn.querySelector(".symbol").textContent = section.icon || "●";
-    btn.querySelector(".section-title").textContent = section.title || "قسم";
+    btn.querySelector(".symbol").textContent =
+      section.icon || "●";
+
+    btn.querySelector(".section-title").textContent =
+      section.title || "قسم";
 
     btn.addEventListener("click", () => {
-      window.openSection = window.openSection === index ? -1 : index;
+      window.openSection =
+        window.openSection === index ? -1 : index;
+
       render();
     });
 
@@ -240,11 +294,13 @@ function renderItem(item) {
 
   if (item.url) {
     const a = document.createElement("a");
+
     a.className = "action-link";
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent = item.label || "فتح الرابط";
+
     box.append(a);
   }
 
@@ -255,7 +311,9 @@ function renderVodafone(host) {
   const wallets = siteState.wallets.filter(w => w.number);
 
   if (!wallets.length) {
-    host.append(document.createTextNode("لا توجد محافظ مضافة حالياً."));
+    host.append(
+      document.createTextNode("لا توجد محافظ مضافة حالياً.")
+    );
     return;
   }
 
@@ -277,6 +335,7 @@ function renderVodafone(host) {
   const row = document.createElement("div");
   row.className = "pay-row";
   row.append(select, amount);
+
   host.append(row);
 
   const selected = () => wallets[Number(select.value)];
@@ -297,7 +356,9 @@ function renderVodafone(host) {
 
   share.onclick = () => {
     const w = selected();
-    const text = `فودافون كاش\nالمستفيد: ${w?.name || ""}\nالرقم: ${w?.number || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
+
+    const text =
+      `فودافون كاش\nالمستفيد: ${w?.name || ""}\nالرقم: ${w?.number || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
 
     navigator.clipboard.writeText(text)
       .then(() => showToast("تم نسخ بيانات طلب الدفع"))
@@ -313,24 +374,36 @@ function renderVodafone(host) {
 }
 
 function renderInstapay(host) {
-  const accounts = siteState.instapay.filter(a => a.ipa || a.url);
+  const accounts = siteState.instapay.filter(
+    a => a.ipa || a.url
+  );
 
   if (!accounts.length) {
-    host.append(document.createTextNode("لا توجد حسابات إنستا باي مضافة."));
+    host.append(
+      document.createTextNode("لا توجد حسابات إنستا باي مضافة.")
+    );
     return;
   }
 
   const select = document.createElement("select");
-  select.setAttribute("aria-label", "اختيار حساب إنستا باي");
+
+  select.setAttribute(
+    "aria-label",
+    "اختيار حساب إنستا باي"
+  );
 
   accounts.forEach((a, i) => {
     const option = document.createElement("option");
+
     option.value = String(i);
-    option.textContent = `${a.name} — ${a.ipa}`;
+    option.textContent =
+      `${a.name || "الحساب"} — ${a.ipa || ""}`;
+
     select.append(option);
   });
 
   const amount = document.createElement("input");
+
   amount.type = "number";
   amount.min = "1";
   amount.placeholder = "المبلغ بالجنيه";
@@ -338,17 +411,21 @@ function renderInstapay(host) {
   const row = document.createElement("div");
   row.className = "pay-row";
   row.append(select, amount);
+
   host.append(row);
 
   const selected = () => accounts[Number(select.value)];
 
   const copy = document.createElement("button");
+
   copy.className = "small-action";
   copy.textContent = "نسخ بيانات إنستا باي";
 
   copy.onclick = () => {
     const a = selected();
-    const text = `إنستا باي\n${a?.name || ""}\n${a?.ipa || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
+
+    const text =
+      `إنستا باي\n${a?.name || ""}\n${a?.ipa || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
 
     navigator.clipboard.writeText(text)
       .then(() => showToast("تم نسخ بيانات إنستا باي"))
@@ -358,19 +435,42 @@ function renderInstapay(host) {
   host.append(copy);
 
   const open = document.createElement("a");
+
   open.className = "action-link";
-  open.textContent = "فتح رابط الدفع";
+  open.textContent = "فتح تطبيق إنستا باي";
   open.target = "_blank";
   open.rel = "noopener noreferrer";
 
   function updateLink() {
-    const url = selected()?.url || "";
-    open.href = url || "#";
-    open.textContent = url ? "فتح رابط الدفع" : "أضف رابط الدفع من لوحة التحكم";
-    open.setAttribute("aria-disabled", String(!url));
+    const url = (selected()?.url || "").trim();
+
+    let validUrl = "";
+
+    try {
+      const parsed = new URL(url);
+
+      if (parsed.protocol === "https:") {
+        validUrl = parsed.href;
+      }
+    } catch {}
+
+    open.href = validUrl || "#";
+
+    open.textContent = validUrl
+      ? "فتح تطبيق إنستا باي وإرسال الأموال"
+      : "أضف رابط الدفع من لوحة التحكم";
+
+    open.setAttribute(
+      "aria-disabled",
+      String(!validUrl)
+    );
+
+    open.style.pointerEvents = validUrl ? "auto" : "none";
+    open.style.opacity = validUrl ? "1" : "0.6";
   }
 
   select.addEventListener("change", updateLink);
+
   updateLink();
 
   host.append(open);
@@ -383,14 +483,17 @@ function renderEditors() {
   $("editColor").value = siteState.color || "#174c91";
 
   if ($("editCustomLine")) {
-    $("editCustomLine").value = siteState.customLine || "";
+    $("editCustomLine").value =
+      siteState.customLine || "";
   }
 
   $("editWallets").value = siteState.wallets
-    .map(w => `${w.name} | ${w.number}`).join("\n");
+    .map(w => `${w.name} | ${w.number}`)
+    .join("\n");
 
   $("editInstapay").value = siteState.instapay
-    .map(a => `${a.name} | ${a.ipa} | ${a.url || ""}`).join("\n");
+    .map(a => `${a.name} | ${a.ipa} | ${a.url || ""}`)
+    .join("\n");
 
   $("buttonEditors").innerHTML = "";
 
@@ -413,17 +516,21 @@ function renderEditors() {
     icon.dataset.field = "icon";
 
     const type = document.createElement("select");
+
     type.innerHTML =
       '<option value="">قسم عادي</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
+
     type.value = s.type || "";
     type.dataset.field = "type";
 
     const textArea = document.createElement("textarea");
+
     textArea.placeholder = "وصف القسم";
     textArea.value = s.text || "";
     textArea.dataset.field = "text";
 
     const items = document.createElement("textarea");
+
     items.rows = 5;
     items.placeholder = "محتوى القسم بصيغة JSON";
     items.value = JSON.stringify(s.items || [], null, 2);
@@ -433,11 +540,13 @@ function renderEditors() {
     fileLabel.textContent = "اختيار صور من الموبايل";
 
     const fileInput = document.createElement("input");
+
     fileInput.type = "file";
     fileInput.accept = "image/jpeg,image/png,image/webp";
     fileInput.multiple = true;
 
     const uploadButton = document.createElement("button");
+
     uploadButton.type = "button";
     uploadButton.className = "small-action";
     uploadButton.textContent = "رفع الصور للقسم";
@@ -461,18 +570,28 @@ function renderEditors() {
         }
 
         for (const file of files) {
-          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            throw new Error("اختر صور JPG أو PNG أو WEBP فقط");
+          if (
+            !["image/jpeg", "image/png", "image/webp"]
+              .includes(file.type)
+          ) {
+            throw new Error(
+              "اختر صور JPG أو PNG أو WEBP فقط"
+            );
           }
 
           if (file.size > 4 * 1024 * 1024) {
-            throw new Error("حجم الصورة أكبر من 4 ميجابايت");
+            throw new Error(
+              "حجم الصورة أكبر من 4 ميجابايت"
+            );
           }
 
           const image = await new Promise((resolve, reject) => {
             const reader = new FileReader();
+
             reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
+            reader.onerror = () =>
+              reject(new Error("تعذرت قراءة الصورة"));
+
             reader.readAsDataURL(file);
           });
 
@@ -494,10 +613,12 @@ function renderEditors() {
 
         items.value = JSON.stringify(currentItems, null, 2);
         fileInput.value = "";
+
         showToast("تم رفع الصور. اضغط حفظ التعديلات");
 
       } catch (err) {
         showToast(err.message);
+
       } finally {
         uploadButton.disabled = false;
         uploadButton.textContent = "رفع الصور للقسم";
@@ -522,10 +643,12 @@ function renderEditors() {
 function collectState() {
   const updated = {
     ...siteState,
+
     name: $("editName").value.trim(),
     logo: $("editLogo").value.trim(),
     subtitle: $("editSubtitle").value.trim(),
     color: $("editColor").value,
+
     customLine: $("editCustomLine")
       ? $("editCustomLine").value.trim()
       : siteState.customLine || ""
@@ -535,6 +658,7 @@ function collectState() {
     .split("\n")
     .map(line => {
       const parts = line.split("|");
+
       return {
         name: (parts[0] || "").trim(),
         number: (parts[1] || "").trim()
@@ -546,6 +670,7 @@ function collectState() {
     .split("\n")
     .map(line => {
       const parts = line.split("|");
+
       return {
         name: (parts[0] || "").trim(),
         ipa: (parts[1] || "").trim(),
@@ -557,18 +682,23 @@ function collectState() {
   updated.sections = [];
 
   document.querySelectorAll(".edit-section").forEach((box, i) => {
-    const get = field => box.querySelector(`[data-field="${field}"]`);
+    const get = field =>
+      box.querySelector(`[data-field="${field}"]`);
 
     let items;
 
     try {
       items = JSON.parse(get("items").value || "[]");
     } catch {
-      throw new Error(`صيغة محتوى الزر ${i + 1} غير صحيحة`);
+      throw new Error(
+        `صيغة محتوى الزر ${i + 1} غير صحيحة`
+      );
     }
 
     if (!Array.isArray(items)) {
-      throw new Error(`محتوى الزر ${i + 1} يجب أن يكون قائمة`);
+      throw new Error(
+        `محتوى الزر ${i + 1} يجب أن يكون قائمة`
+      );
     }
 
     updated.sections.push({
@@ -593,8 +723,11 @@ async function saveState() {
     });
 
     siteState = updated;
+
     render();
+
     showToast("تم حفظ التعديلات بنجاح");
+
   } catch (error) {
     showToast(error.message);
   }
@@ -603,12 +736,18 @@ async function saveState() {
 async function loadState() {
   try {
     const data = await api("/api/state");
-    siteState = normalizeState(data.state || defaultState);
+
+    siteState = normalizeState(
+      data.state || defaultState
+    );
+
     render();
+
   } catch (error) {
     if (!siteState) {
       siteState = normalizeState(defaultState);
       render();
+
       showToast("تعذر تحميل البيانات من الخادم");
     }
   }
@@ -626,15 +765,22 @@ async function login(event) {
     });
 
     isAdmin = true;
+
     closeDialog("loginDialog");
+
     $("loginPassword").value = "";
 
     renderEditors();
     openDialog("adminDialog");
+
     showToast("تم تسجيل الدخول");
+
   } catch (error) {
-    if ($("loginError")) $("loginError").textContent = error.message;
-    else showToast(error.message);
+    if ($("loginError")) {
+      $("loginError").textContent = error.message;
+    } else {
+      showToast(error.message);
+    }
   }
 }
 
@@ -653,7 +799,9 @@ async function changePassword() {
     });
 
     $("newPassword").value = "";
+
     showToast("تم تغيير كلمة المرور بنجاح");
+
   } catch (error) {
     showToast(error.message);
   }
@@ -661,10 +809,16 @@ async function changePassword() {
 
 async function logout() {
   try {
-    await api("/api/logout", { method: "POST" });
+    await api("/api/logout", {
+      method: "POST"
+    });
+
     isAdmin = false;
+
     closeDialog("adminDialog");
+
     showToast("تم تسجيل الخروج");
+
   } catch (error) {
     showToast(error.message);
   }
@@ -676,7 +830,10 @@ function setupEvents() {
       renderEditors();
       openDialog("adminDialog");
     } else {
-      if ($("loginError")) $("loginError").textContent = "";
+      if ($("loginError")) {
+        $("loginError").textContent = "";
+      }
+
       openDialog("loginDialog");
     }
   });
@@ -688,15 +845,26 @@ function setupEvents() {
     saveState();
   });
 
-  $("changePasswordButton")?.addEventListener("click", changePassword);
-  $("logoutButton")?.addEventListener("click", logout);
+  $("changePasswordButton")?.addEventListener(
+    "click",
+    changePassword
+  );
+
+  $("logoutButton")?.addEventListener(
+    "click",
+    logout
+  );
 
   $("loginDialog")?.addEventListener("click", event => {
-    if (event.target === $("loginDialog")) closeDialog("loginDialog");
+    if (event.target === $("loginDialog")) {
+      closeDialog("loginDialog");
+    }
   });
 
   $("adminDialog")?.addEventListener("click", event => {
-    if (event.target === $("adminDialog")) closeDialog("adminDialog");
+    if (event.target === $("adminDialog")) {
+      closeDialog("adminDialog");
+    }
   });
 }
 
@@ -708,18 +876,27 @@ function startRefresh() {
 
     try {
       const data = await api("/api/state");
-      const updated = normalizeState(data.state || defaultState);
 
-      if (JSON.stringify(updated) !== JSON.stringify(siteState)) {
+      const updated = normalizeState(
+        data.state || defaultState
+      );
+
+      if (
+        JSON.stringify(updated) !==
+        JSON.stringify(siteState)
+      ) {
         siteState = updated;
         render();
       }
+
     } catch {}
   }, 5000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupEvents();
+
   await loadState();
+
   startRefresh();
 });
