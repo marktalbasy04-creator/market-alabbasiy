@@ -7,6 +7,7 @@
   --navy: #06377f;
   --blue: #0756b5;
   --gold: #ffbd00;
+  --open-shadow: 0 12px 28px rgba(10, 48, 105, .13);
 }
 
 body {
@@ -135,7 +136,7 @@ body {
 .sections {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
+  gap: 20px 17px;
 }
 
 /* شكل الأزرار الأساسي */
@@ -145,8 +146,8 @@ body {
   min-height: 180px;
   position: relative;
   overflow: hidden;
-  border: 3px solid var(--accent);
-  border-radius: 31px;
+  border: 2px solid var(--accent);
+  border-radius: 27px;
   padding: 12px 6px;
   background: linear-gradient(145deg, #fff, #eaf0ff);
   color: #101d43;
@@ -160,10 +161,15 @@ body {
   font-weight: 900;
   cursor: pointer;
   box-shadow:
-    0 7px 0 color-mix(in srgb, var(--accent), #000 20%),
-    0 12px 20px #092b6940,
+    0 6px 0 color-mix(in srgb, var(--accent), #000 20%),
+    0 10px 20px #092b6925,
     inset 0 3px 5px #ffffffa0;
-  transition: transform .18s, box-shadow .18s;
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    border-radius .25s ease,
+    filter .25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .section-button::before {
@@ -187,7 +193,7 @@ body {
 }
 
 .section-button:active {
-  transform: scale(.96);
+  transform: scale(.97);
   box-shadow: 0 3px 0 var(--accent);
 }
 
@@ -212,9 +218,9 @@ body {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding: 8px 3px;
-  border-radius: 28px 28px 24px 24px;
-  background: #ffffffb8;
+  padding: 8px 20px;
+  border-radius: 22px;
+  background: #ffffffd9;
   color: #101d43;
   font-size: clamp(12px, 2.6vw, 19px);
   line-height: 1.5;
@@ -222,13 +228,42 @@ body {
   text-shadow: none;
 }
 
+/* سهم فتح وإغلاق القسم */
 .section-button .arrow {
-  display: none;
+  display: flex;
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  transform: translateX(50%);
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #ffffffb8;
+  color: #173b76;
+  font-size: 17px;
+  line-height: 1;
+  opacity: .85;
+  transition:
+    transform .3s ease,
+    background .3s ease,
+    color .3s ease;
 }
 
 .section-button[aria-expanded="true"] {
-  outline: 4px solid #8abaff;
   transform: translateY(-3px);
+  outline: 3px solid #8abaff;
+  outline-offset: 3px;
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--accent), #000 20%),
+    0 14px 25px #092b6940;
+}
+
+.section-button[aria-expanded="true"] .arrow {
+  transform: translateX(50%) rotate(180deg);
+  background: #fff;
+  color: #0756b5;
 }
 
 /* 1 - العروض */
@@ -339,54 +374,120 @@ body {
   color: #301044;
 }
 
-/* محتوى الأقسام */
+/* ==================================
+   فتح الأقسام بتصميم عصري
+   ================================== */
+
+.sections > div {
+  min-width: 0;
+  align-self: start;
+}
+
 .section-content {
-  background: #fff;
-  border: 1px solid #dce6f7;
-  border-radius: 18px;
+  position: relative;
+  width: 100%;
+  background: linear-gradient(160deg, #ffffff, #f7faff);
+  border: 1px solid #dce7f8;
+  border-radius: 20px;
   margin-top: 13px;
   padding: 18px 15px;
-  line-height: 1.8;
+  line-height: 1.9;
+  overflow: hidden;
   overflow-wrap: anywhere;
-  box-shadow: 0 6px 18px #123b7015;
+  box-shadow: var(--open-shadow);
+  animation: sectionOpen .32s ease both;
+  transform-origin: top center;
+}
+
+@keyframes sectionOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.section-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 3px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #1b76d2, #a9d7ff, #ffca32);
 }
 
 .section-content p {
   margin: 5px 0 12px;
+  color: #344d70;
 }
 
 .subitems {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .subitem {
-  border: 1px solid #e5edf7;
-  border-radius: 12px;
-  padding: 12px;
-  background: #fbfdff;
+  border: 1px solid #e3eaf5;
+  border-radius: 15px;
+  padding: 13px;
+  background: #fff;
+  box-shadow: 0 3px 10px #123b7009;
+  animation: itemAppear .3s ease both;
+}
+
+@keyframes itemAppear {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .subitem img {
   max-width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: 12px;
   display: block;
   margin: 8px 0;
 }
 
 .action-link,
 .small-action {
-  display: inline-block;
-  background: #eaf2fc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #eef5ff, #e0ecfc);
   color: #174c91;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 14px;
+  border: 1px solid #d8e5f5;
+  border-radius: 12px;
+  padding: 11px 15px;
   text-decoration: none;
   font-weight: bold;
+  font-family: inherit;
   margin: 5px 4px 0 0;
   cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.action-link:active,
+.small-action:active {
+  transform: scale(.97);
+}
+
+.section-content select,
+.section-content input {
+  font-family: inherit;
 }
 
 /* الدفع */
@@ -620,13 +721,13 @@ body {
   }
 
   .sections {
-    gap: 12px 9px;
+    gap: 14px 9px;
   }
 
   .section-button {
     min-height: 145px;
     padding: 8px 4px;
-    border-radius: 23px;
+    border-radius: 21px;
     border-width: 2px;
     box-shadow:
       0 5px 0 color-mix(in srgb, var(--accent), #000 20%),
@@ -641,7 +742,14 @@ body {
   .section-button .section-title {
     min-height: 52px;
     font-size: 12px;
-    border-radius: 20px;
+    border-radius: 16px;
+  }
+
+  .section-button .arrow {
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+    top: 7px;
   }
 
   .section-button--instapay .symbol {
@@ -652,11 +760,28 @@ body {
   .section-button::after {
     font-size: 17px;
   }
+
+  .section-content {
+    margin-top: 11px;
+    padding: 16px 12px;
+    border-radius: 17px;
+  }
+
+  .subitem {
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .action-link,
+  .small-action {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 350px) {
   .sections {
-    gap: 9px 6px;
+    gap: 12px 6px;
   }
 
   .section-button {
@@ -682,5 +807,16 @@ body {
 @media (min-width: 600px) {
   .actions {
     grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+/* تقليل الحركة لمن يفضل ذلك */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }
