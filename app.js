@@ -11,6 +11,7 @@ const defaultState = {
   subtitle: "أهلاً وسهلاً بكم",
   logo: "م",
   color: "#174c91",
+  customLine: "",
   sections: [
     { title: "القسم الأول", icon: "🛍️", text: "", items: [] },
     { title: "القسم الثاني", icon: "⭐", text: "", items: [] },
@@ -79,6 +80,9 @@ function normalizeState(state) {
     ...(state || {})
   };
 
+  result.customLine =
+    typeof result.customLine === "string" ? result.customLine : "";
+
   result.sections = Array.isArray(result.sections)
     ? result.sections
     : structuredClone(defaultState.sections);
@@ -112,6 +116,13 @@ function render() {
   if ($("storeName")) $("storeName").textContent = siteState.name || "";
   if ($("storeSubtitle")) $("storeSubtitle").textContent = siteState.subtitle || "";
   if ($("footerName")) $("footerName").textContent = siteState.name || "";
+
+  const customLine = $("customLine");
+
+  if (customLine) {
+    customLine.textContent = siteState.customLine || "";
+    customLine.hidden = !siteState.customLine;
+  }
 
   const logo = $("logoMark");
 
@@ -347,6 +358,10 @@ function renderEditors() {
   $("editSubtitle").value = siteState.subtitle || "";
   $("editColor").value = siteState.color || "#174c91";
 
+  if ($("editCustomLine")) {
+    $("editCustomLine").value = siteState.customLine || "";
+  }
+
   $("editWallets").value = siteState.wallets
     .map(w => `${w.name} | ${w.number}`).join("\n");
 
@@ -486,7 +501,10 @@ function collectState() {
     name: $("editName").value.trim(),
     logo: $("editLogo").value.trim(),
     subtitle: $("editSubtitle").value.trim(),
-    color: $("editColor").value
+    color: $("editColor").value,
+    customLine: $("editCustomLine")
+      ? $("editCustomLine").value.trim()
+      : siteState.customLine || ""
   };
 
   updated.wallets = $("editWallets").value
