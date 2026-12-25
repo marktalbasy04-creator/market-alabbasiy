@@ -162,6 +162,366 @@ function normalizeState(state) {
   return result;
 }
 
+/* =========================================
+   تصميم صفحة عرض الأقسام بكامل الشاشة
+   ========================================= */
+
+function addSectionPageStyles() {
+  if (document.getElementById("section-page-styles")) return;
+
+  const style = document.createElement("style");
+  style.id = "section-page-styles";
+
+  style.textContent = `
+    .section-page-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      background: #f4f7fc;
+      direction: rtl;
+      animation: sectionPageIn .25s ease;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @keyframes sectionPageIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-page-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      min-height: 76px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg,#06377f,#0756b5);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(0,30,80,.18);
+    }
+
+    .section-page-back {
+      width: 45px;
+      height: 45px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 14px;
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      font-size: 25px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-page-heading {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .section-page-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .section-page-heading p {
+      margin: 5px 0 0;
+      color: rgba(255,255,255,.8);
+      font-size: 12px;
+    }
+
+    .section-page-body {
+      width: 100%;
+      max-width: 850px;
+      box-sizing: border-box;
+      margin: 0 auto;
+      padding: 20px 16px 45px;
+    }
+
+    .section-page-description {
+      background: #fff;
+      border: 1px solid #e7edf6;
+      border-radius: 18px;
+      padding: 17px;
+      margin-bottom: 18px;
+      color: #26364c;
+      font-size: 15px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+      box-shadow: 0 5px 18px rgba(20,50,90,.05);
+    }
+
+    .section-page-body .section-content {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      animation: none;
+    }
+
+    .section-page-body .section-content::before {
+      display: none;
+    }
+
+    .section-page-body .subitems {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 14px;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .section-page-body .subitem {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 15px;
+      border: 1px solid #e6edf6;
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(20,50,90,.06);
+      overflow: hidden;
+    }
+
+    .section-page-body .subitem p {
+      color: #26364c;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    .section-page-body .subitem img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 420px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin: 8px auto;
+    }
+
+    .section-page-body .action-link,
+    .section-page-body .small-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 45px;
+      box-sizing: border-box;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section-page-body .pay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .section-page-body input,
+    .section-page-body select {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      box-sizing: border-box;
+      border: 1px solid #dce5f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      font-size: 15px;
+    }
+
+    .section-page-empty {
+      padding: 25px 15px;
+      border: 1px dashed #cbd7e8;
+      border-radius: 16px;
+      background: #fff;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 560px) {
+      .section-page-header {
+        min-height: 68px;
+        padding: 10px 13px;
+      }
+
+      .section-page-heading h2 {
+        font-size: 17px;
+      }
+
+      .section-page-body {
+        padding: 15px 12px 35px;
+      }
+
+      .section-page-body .subitems {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .section-page-body .pay-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section-page-overlay {
+        animation: none;
+      }
+    }
+  `;
+
+  document.head.append(style);
+}
+
+function closeSectionPage() {
+  const page = document.getElementById("sectionPageOverlay");
+
+  if (page) {
+    page.remove();
+  }
+
+  document.body.style.overflow = "";
+}
+
+function openSectionPage(index) {
+  if (!siteState || !siteState.sections[index]) return;
+
+  closeSectionPage();
+  addSectionPageStyles();
+
+  const section = siteState.sections[index];
+
+  const overlay = document.createElement("div");
+  overlay.id = "sectionPageOverlay";
+  overlay.className = "section-page-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", section.title || "تفاصيل القسم");
+
+  const header = document.createElement("header");
+  header.className = "section-page-header";
+
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "section-page-back";
+  back.textContent = "→";
+  back.setAttribute("aria-label", "رجوع");
+
+  back.addEventListener("click", closeSectionPage);
+
+  const heading = document.createElement("div");
+  heading.className = "section-page-heading";
+
+  const title = document.createElement("h2");
+  title.textContent = section.title || "القسم";
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = siteState.name || "العباسي ماركت";
+
+  heading.append(title, subtitle);
+  header.append(back, heading);
+
+  const body = document.createElement("main");
+  body.className = "section-page-body";
+
+  if (section.text) {
+    const description = document.createElement("div");
+    description.className = "section-page-description";
+    description.textContent = section.text;
+    body.append(description);
+  }
+
+  const content = document.createElement("div");
+  content.className = "section-content";
+
+  if (section.type === "vodafone") {
+    renderVodafone(content);
+  } else if (section.type === "instapay") {
+    renderInstapay(content);
+  }
+
+  const items = document.createElement("div");
+  items.className = "subitems";
+
+  (section.items || []).forEach(item => {
+    items.append(renderItem(item));
+  });
+
+  content.append(items);
+
+  const hasPayment = section.type === "vodafone" ||
+    section.type === "instapay";
+
+  if (
+    !section.text &&
+    !section.items?.length &&
+    !hasPayment
+  ) {
+    const empty = document.createElement("div");
+    empty.className = "section-page-empty";
+    empty.textContent = "لا يوجد محتوى مضاف لهذا القسم حالياً.";
+    body.append(empty);
+  } else {
+    body.append(content);
+  }
+
+  overlay.append(header, body);
+  document.body.append(overlay);
+
+  document.body.style.overflow = "hidden";
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeSectionPage();
+    }
+  });
+
+  const escapeHandler = event => {
+    if (event.key === "Escape") {
+      closeSectionPage();
+      document.removeEventListener("keydown", escapeHandler);
+    }
+  };
+
+  document.addEventListener("keydown", escapeHandler);
+
+  back.focus();
+}
+
+/* =========================================
+   عرض الصفحة الرئيسية والأزرار
+   ========================================= */
+
 function render() {
   if (!siteState) return;
 
@@ -211,6 +571,7 @@ function render() {
 
     const btn = document.createElement("button");
 
+    btn.type = "button";
     btn.className =
       `section-button ${buttonClasses[index] || ""}`;
 
@@ -219,10 +580,7 @@ function render() {
       siteState.color || "#174c91"
     );
 
-    btn.setAttribute(
-      "aria-expanded",
-      String(window.openSection === index)
-    );
+    btn.setAttribute("aria-expanded", "false");
 
     btn.innerHTML =
       '<span class="symbol"></span><span class="section-title"></span><span class="arrow">⌄</span>';
@@ -234,41 +592,10 @@ function render() {
       section.title || "قسم";
 
     btn.addEventListener("click", () => {
-      window.openSection =
-        window.openSection === index ? -1 : index;
-
-      render();
+      openSectionPage(index);
     });
 
     wrap.append(btn);
-
-    if (window.openSection === index) {
-      const content = document.createElement("div");
-      content.className = "section-content";
-
-      if (section.text) {
-        const p = document.createElement("p");
-        p.textContent = section.text;
-        content.append(p);
-      }
-
-      if (section.type === "vodafone") {
-        renderVodafone(content);
-      } else if (section.type === "instapay") {
-        renderInstapay(content);
-      }
-
-      const items = document.createElement("div");
-      items.className = "subitems";
-
-      section.items.forEach(item => {
-        items.append(renderItem(item));
-      });
-
-      content.append(items);
-      wrap.append(content);
-    }
-
     sections.append(wrap);
   });
 }
@@ -340,16 +667,24 @@ function renderVodafone(host) {
   const selected = () => wallets[Number(select.value)];
 
   const copy = document.createElement("button");
+  copy.type = "button";
   copy.className = "small-action";
   copy.textContent = "نسخ الرقم";
 
   copy.onclick = () => {
-    navigator.clipboard.writeText(selected()?.number || "")
-      .then(() => showToast("تم نسخ رقم المحفظة"))
-      .catch(() => showToast("تعذر النسخ"));
+    const number = selected()?.number || "";
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(number)
+        .then(() => showToast("تم نسخ رقم المحفظة"))
+        .catch(() => showToast("تعذر النسخ"));
+    } else {
+      showToast("تعذر النسخ من هذا المتصفح");
+    }
   };
 
   const share = document.createElement("button");
+  share.type = "button";
   share.className = "small-action";
   share.textContent = "نسخ بيانات طلب الدفع";
 
@@ -359,9 +694,13 @@ function renderVodafone(host) {
     const text =
       `فودافون كاش\nالمستفيد: ${w?.name || ""}\nالرقم: ${w?.number || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
 
-    navigator.clipboard.writeText(text)
-      .then(() => showToast("تم نسخ بيانات طلب الدفع"))
-      .catch(() => showToast("تعذر النسخ"));
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("تم نسخ بيانات طلب الدفع"))
+        .catch(() => showToast("تعذر النسخ"));
+    } else {
+      showToast("تعذر النسخ من هذا المتصفح");
+    }
   };
 
   const dial = document.createElement("a");
@@ -373,7 +712,7 @@ function renderVodafone(host) {
 }
 
 /* =========================================
-   تصميم إنستا باي الجديد
+   تصميم إنستا باي
    ========================================= */
 
 function renderInstapay(host) {
