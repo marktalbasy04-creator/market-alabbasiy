@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -48,6 +49,8 @@
       <h2>إدارة المحل</h2>
       <p class="muted">التعديلات المحفوظة تظهر للعملاء تلقائياً خلال ثوانٍ.</p>
 
+      <h3>بيانات المحل</h3>
+
       <div class="field">
         <label>اسم المحل</label>
         <input id="editName" maxlength="80">
@@ -68,7 +71,11 @@
         <input id="editColor" type="color" value="#174c91">
       </div>
 
-      <h3>الأزرار الستة</h3>
+      <div class="admin-section-heading">
+        <h3>إدارة الأقسام</h3>
+        <p class="muted">أضف أقساماً جديدة، واحذف أو عدّل الأقسام الموجودة، وغيّر ترتيب ظهورها للزوار.</p>
+      </div>
+
       <div id="buttonEditors" class="button-editors"></div>
 
       <h3>الكتابة أسفل الأزرار</h3>
@@ -78,11 +85,11 @@
       </div>
 
       <h3>بيانات فودافون كاش</h3>
-      <p class="muted">اكتب كل محفظة في سطر: الاسم | الرقم</p>
+      <p class="muted">اكتب كل محفظة في سطر: الاسم | الرقم. يمكنك حذف السطر لحذف المحفظة.</p>
       <textarea id="editWallets" rows="4" placeholder="المحفظة الأولى | 01000000000"></textarea>
 
       <h3>حسابات إنستا باي</h3>
-      <p class="muted">اكتب كل حساب في سطر: الاسم | عنوان IPA | رابط دفع (اختياري)</p>
+      <p class="muted">اكتب كل حساب في سطر: الاسم | عنوان IPA | رابط دفع (اختياري). يمكنك حذف السطر لحذف الحساب.</p>
       <textarea id="editInstapay" rows="4" placeholder="الحساب الأول | name@instapay | https://..."></textarea>
 
       <h3>تغيير الرقم السري</h3>
