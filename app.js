@@ -153,14 +153,21 @@ function normalizeState(state) {
   updateButton(4, "فودافون كاش", "📱", "vodafone");
   updateButton(5, "إنستا باي", "IP", "instapay");
 
-  result.wallets = Array.isArray(result.wallets)
+  // إصلاح المحافظ: الاحتفاظ بالمحافظ الصحيحة
+  // واستخدام المحافظ الافتراضية إذا كانت القائمة فارغة أو غير صالحة.
+  const savedWallets = Array.isArray(result.wallets)
     ? result.wallets
+        .filter(w => w && typeof w === "object")
+        .map(w => ({
+          name: String(w.name || "").trim(),
+          number: String(w.number || "").replace(/\s/g, "")
+        }))
+        .filter(w => w.name && /^01\d{9}$/.test(w.number))
     : [];
 
-  // إضافة المحافظ الافتراضية إذا لم تكن هناك محافظ محفوظة
-  if (result.wallets.length === 0) {
-    result.wallets = structuredClone(DEFAULT_VODAFONE_WALLETS);
-  }
+  result.wallets = savedWallets.length
+    ? savedWallets
+    : structuredClone(DEFAULT_VODAFONE_WALLETS);
 
   result.instapay = Array.isArray(result.instapay)
     ? result.instapay
@@ -649,14 +656,18 @@ function renderItem(item) {
    ========================================= */
 
 function renderVodafone(host) {
-  const wallets = siteState.wallets.filter(w => w.number);
+  // التأكد من وجود محافظ صحيحة قبل عرض القائمة.
+  const savedWallets = Array.isArray(siteState?.wallets)
+    ? siteState.wallets.filter(
+        w => w && w.name && /^01\d{9}$/.test(
+          String(w.number || "").replace(/\s/g, "")
+        )
+      )
+    : [];
 
-  if (!wallets.length) {
-    host.append(
-      document.createTextNode("لا توجد محافظ مضافة حالياً.")
-    );
-    return;
-  }
+  const wallets = savedWallets.length
+    ? savedWallets
+    : structuredClone(DEFAULT_VODAFONE_WALLETS);
 
   const card = document.createElement("div");
 
@@ -879,8 +890,6 @@ function renderVodafone(host) {
       return "";
     }
 
-    // صيغة كود التحويل التي طلبها المستخدم:
-    // *9*7*رقم المحفظة*المبلغ#
     return `*9*7*${number}*${enteredAmount}#`;
   }
 
@@ -946,7 +955,6 @@ function renderVodafone(host) {
       return;
     }
 
-    // ترميز علامة # فقط حتى لا تُفسر كجزء من عنوان الرابط.
     const dialCode = code.replace("#", "%23");
 
     dialButton.href = `tel:${dialCode}`;
@@ -1338,7 +1346,12 @@ function renderEditors() {
       siteState.customLine || "";
   }
 
-  $("editWallets").value = siteState.wallets
+  // ضمان عرض المحافظ الافتراضية في لوحة التحكم أيضاً.
+  const editorWallets = Array.isArray(siteState.wallets)
+    ? siteState.wallets
+    : [];
+
+  $("editWallets").value = editorWallets
     .map(w => `${w.name} | ${w.number}`)
     .join("\n");
 
@@ -1505,17 +1518,22 @@ function collectState() {
       : siteState.customLine || ""
   };
 
-  updated.wallets = $("editWallets").value
+  // لا تسمح بحفظ قائمة محافظ فارغة أو أرقام غير صحيحة.
+  const enteredWallets = $("editWallets").value
     .split("\n")
     .map(line => {
       const parts = line.split("|");
 
       return {
         name: (parts[0] || "").trim(),
-        number: (parts[1] || "").trim()
+        number: (parts[1] || "").replace(/\s/g, "").trim()
       };
     })
-    .filter(w => w.name || w.number);
+    .filter(w => w.name && /^01\d{9}$/.test(w.number));
+
+  updated.wallets = enteredWallets.length
+    ? enteredWallets
+    : structuredClone(DEFAULT_VODAFONE_WALLETS);
 
   updated.instapay = $("editInstapay").value
     .split("\n")
@@ -1566,14 +1584,15 @@ function collectState() {
 
 async function saveState() {
   try {
-    const updated = collectState();
+    // تطبيع البيانات قبل إرسالها للخادم وبعد الحفظ.
+    const updated = normalizeState(collectState());
 
     await api("/api/admin/state", {
       method: "PUT",
       body: JSON.stringify({ state: updated })
     });
 
-    siteState = updated;
+    siteState = normalizeState(updated);
 
     render();
 
