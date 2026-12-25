@@ -374,10 +374,7 @@ body {
   color: #301044;
 }
 
-/* ==================================
-   فتح الأقسام بتصميم عصري
-   ================================== */
-
+/* فتح الأقسام */
 .sections > div {
   min-width: 0;
   align-self: start;
@@ -622,6 +619,29 @@ body {
   max-height: 88vh;
 }
 
+.admin-card h3 {
+  margin: 12px 0 3px;
+  color: #174c91;
+  font-size: 17px;
+}
+
+.admin-section-heading {
+  margin-top: 10px;
+  padding: 15px;
+  border: 1px solid #cfe0f7;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f2f7ff, #e5efff);
+}
+
+.admin-section-heading h3 {
+  margin: 0 0 7px;
+  color: #0756b5;
+}
+
+.admin-section-heading .muted {
+  line-height: 1.8;
+}
+
 .field {
   display: grid;
   gap: 6px;
@@ -635,28 +655,50 @@ body {
 .button-editors {
   display: grid;
   gap: 12px;
+  margin-top: 10px;
 }
 
 .edit-section {
-  padding: 13px;
-  border: 1px solid #dce7f3;
-  border-radius: 12px;
+  padding: 15px;
+  border: 1px solid #d4e2f4;
+  border-radius: 15px;
   display: grid;
-  gap: 8px;
+  gap: 10px;
+  background: linear-gradient(145deg, #fff, #f5f8ff);
+  box-shadow: 0 4px 12px #123b700d;
 }
 
 .edit-section h4 {
   margin: 0;
   color: #174c91;
+  font-size: 16px;
 }
 
 .edit-section textarea {
   min-height: 75px;
 }
 
+.edit-section input,
+.edit-section textarea,
+.admin-card input,
+.admin-card textarea {
+  max-width: 100%;
+}
+
+.edit-section button {
+  font-family: inherit;
+}
+
 .actions {
   display: grid;
   gap: 8px;
+  margin-top: 8px;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 /* السطر القابل للتعديل */
@@ -776,6 +818,18 @@ body {
   .small-action {
     padding: 10px 12px;
     font-size: 13px;
+  }
+
+  .admin-card {
+    padding: 20px 14px;
+  }
+
+  .admin-section-heading {
+    padding: 12px;
+  }
+
+  .edit-section {
+    padding: 12px;
   }
 }
 
