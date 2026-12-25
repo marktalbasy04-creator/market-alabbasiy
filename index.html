@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#174c91">
+  <title>متجرنا</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <button class="brand" id="brandButton" aria-label="فتح لوحة التحكم">
+      <span class="logo" id="logoMark">م</span>
+      <span><strong id="storeName">اسم المحل</strong><small id="storeSubtitle">أهلاً وسهلاً بكم</small></span>
+    </button>
+    <p class="hint">اضغط على أي قسم لعرض محتوياته</p>
+  </header>
+
+  <main class="container">
+    <section id="sections" class="sections" aria-label="أقسام المحل"></section>
+    <section class="qr-area">
+      <div class="qr-placeholder" aria-hidden="true">▦</div>
+      <strong>امسح QR Code لزيارة الصفحة</strong>
+      <small>يمكن إنشاء QR للرابط بعد نشر الموقع</small>
+    </section>
+  </main>
+
+  <footer>جميع الحقوق محفوظة <span id="footerName">اسم المحل</span></footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="loginDialog" class="dialog">
+    <form id="loginForm" class="dialog-card">
+      <button type="button" class="close" data-close="loginDialog" aria-label="إغلاق">×</button>
+      <h2>لوحة التحكم</h2>
+      <p>أدخل الرقم السري للمتابعة</p>
+      <input id="loginPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري" required>
+      <button class="primary" type="submit">دخول</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </dialog>
+
+  <dialog id="adminDialog" class="dialog admin-dialog">
+    <form id="adminForm" class="dialog-card admin-card">
+      <button type="button" class="close" data-close="adminDialog" aria-label="إغلاق">×</button>
+      <h2>إدارة المحل</h2>
+      <p class="muted">التعديلات المحفوظة تظهر للعملاء تلقائياً خلال ثوانٍ.</p>
+      <div class="field"><label>اسم المحل (الضغط عليه يفتح لوحة التحكم)</label><input id="editName" maxlength="80"></div>
+      <div class="field"><label>الحروف/النص داخل الشعار أو رابط صورة الشعار</label><input id="editLogo" maxlength="500" placeholder="مثال: م أو https://..."></div>
+      <div class="field"><label>وصف قصير أسفل الاسم</label><input id="editSubtitle" maxlength="120"></div>
+      <div class="field"><label>لون الأزرار (Hex)</label><input id="editColor" type="color" value="#174c91"></div>
+      <h3>الأزرار الستة</h3>
+      <div id="buttonEditors" class="button-editors"></div>
+      <h3>بيانات فودافون كاش</h3>
+      <p class="muted">اكتب كل محفظة في سطر: الاسم | الرقم</p>
+      <textarea id="editWallets" rows="4" placeholder="المحفظة الأولى | 01000000000"></textarea>
+      <h3>حسابات إنستا باي</h3>
+      <p class="muted">اكتب كل حساب في سطر: الاسم | عنوان IPA | رابط دفع (اختياري)</p>
+      <textarea id="editInstapay" rows="4" placeholder="الحساب الأول | name@instapay | https://..."></textarea>
+      <h3>تغيير الرقم السري</h3>
+      <input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً للاحتفاظ بالرقم الحالي">
+      <div class="actions">
+        <button class="primary" type="submit">حفظ التعديلات</button>
+        <button class="secondary" type="button" id="changePasswordButton">تغيير الرقم السري فقط</button>
+        <button class="secondary" type="button" id="logoutButton">تسجيل الخروج</button>
+      </div>
+      <p id="adminMessage" class="muted"></p>
+    </form>
+  </dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>
