@@ -39,27 +39,13 @@ const defaultState = {
   ]
 };
 
-const buttonClasses = [
-  "section-button--offers",
-  "section-button--custom",
-  "section-button--delivery",
-  "section-button--site",
-  "section-button--vodafone",
-  "section-button--instapay"
-];
-
 function showToast(message) {
   const el = $("toast");
   if (!el) return;
-
   el.textContent = message;
   el.classList.add("show");
-
   clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    el.classList.remove("show");
-  }, 5000);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
 }
 
 async function api(url, options = {}) {
@@ -72,22 +58,17 @@ async function api(url, options = {}) {
   });
 
   let data = {};
-
   try {
     data = await res.json();
   } catch {}
 
-  if (!res.ok) {
-    throw new Error(data.error || "حدث خطأ في الاتصال");
-  }
-
+  if (!res.ok) throw new Error(data.error || "حدث خطأ في الاتصال");
   return data;
 }
 
 function openDialog(id) {
   const dialog = $(id);
   if (!dialog) return;
-
   if (typeof dialog.showModal === "function") {
     if (!dialog.open) dialog.showModal();
   } else {
@@ -98,336 +79,147 @@ function openDialog(id) {
 function closeDialog(id) {
   const dialog = $(id);
   if (!dialog) return;
-
-  if (typeof dialog.close === "function") {
-    dialog.close();
-  } else {
-    dialog.style.display = "none";
-  }
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.style.display = "none";
 }
 
 function normalizeState(state) {
   const result = {
-    ...defaultState,
+    ...structuredClone(defaultState),
     ...(state || {})
   };
 
   result.customLine =
-    typeof result.customLine === "string"
-      ? result.customLine
-      : "";
+    typeof result.customLine === "string" ? result.customLine : "";
 
   result.sections = Array.isArray(result.sections)
     ? result.sections
     : structuredClone(defaultState.sections);
 
-  while (result.sections.length < 6) {
-    result.sections.push({
-      title: "قسم جديد",
-      icon: "🛍️",
-      text: "",
-      items: []
-    });
+  result.sections = result.sections
+    .filter(section => section && typeof section === "object")
+    .map(section => ({
+      title: String(section.title || ""),
+      icon: String(section.icon || ""),
+      type: ["vodafone", "instapay"].includes(section.type)
+        ? section.type
+        : "",
+      text: String(section.text || ""),
+      items: Array.isArray(section.items) ? section.items : []
+    }));
+
+  // لا نعيد المحافظ الافتراضية إذا كانت هناك قائمة محفوظة فارغة.
+  if (!Array.isArray(result.wallets)) {
+    result.wallets = structuredClone(DEFAULT_VODAFONE_WALLETS);
+  } else {
+    result.wallets = result.wallets
+      .filter(w => w && typeof w === "object")
+      .map(w => ({
+        name: String(w.name || "").trim(),
+        number: String(w.number || "").replace(/\s/g, "")
+      }))
+      .filter(w => w.name && /^01\d{9}$/.test(w.number));
   }
 
-  result.sections = result.sections.slice(0, 6);
-
-  result.sections.forEach(section => {
-    if (!Array.isArray(section.items)) {
-      section.items = [];
-    }
-  });
-
-  const updateButton = (index, title, icon, type) => {
-    const section = result.sections[index];
-
-    section.title = title;
-    section.icon = icon;
-
-    if (type) section.type = type;
-  };
-
-  updateButton(0, "عروض العباسي", "🏷️");
-  updateButton(2, "دليفري", "🛵");
-  updateButton(3, "الموقع", "🌐");
-  updateButton(4, "فودافون كاش", "📱", "vodafone");
-  updateButton(5, "إنستا باي", "IP", "instapay");
-
-  // إصلاح المحافظ: الاحتفاظ بالمحافظ الصحيحة
-  // واستخدام المحافظ الافتراضية إذا كانت القائمة فارغة أو غير صالحة.
-  const savedWallets = Array.isArray(result.wallets)
-    ? result.wallets
-        .filter(w => w && typeof w === "object")
-        .map(w => ({
-          name: String(w.name || "").trim(),
-          number: String(w.number || "").replace(/\s/g, "")
-        }))
-        .filter(w => w.name && /^01\d{9}$/.test(w.number))
-    : [];
-
-  result.wallets = savedWallets.length
-    ? savedWallets
-    : structuredClone(DEFAULT_VODAFONE_WALLETS);
-
-  result.instapay = Array.isArray(result.instapay)
-    ? result.instapay
-    : [];
-
-  if (result.instapay.length === 0) {
+  // القائمة الفارغة تعني أن المستخدم حذف كل الحسابات.
+  if (!Array.isArray(result.instapay)) {
     result.instapay = structuredClone(defaultState.instapay);
+  } else {
+    result.instapay = result.instapay
+      .filter(a => a && typeof a === "object")
+      .map(a => ({
+        name: String(a.name || ""),
+        ipa: String(a.ipa || ""),
+        url: String(a.url || "")
+      }))
+      .filter(a => a.name || a.ipa || a.url);
   }
 
   return result;
 }
 
-/* =========================================
-   تصميم صفحة عرض الأقسام بكامل الشاشة
-   ========================================= */
+/* صفحة القسم بكامل الشاشة */
 
 function addSectionPageStyles() {
   if (document.getElementById("section-page-styles")) return;
 
   const style = document.createElement("style");
   style.id = "section-page-styles";
-
   style.textContent = `
     .section-page-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      box-sizing: border-box;
-      background: #f4f7fc;
-      direction: rtl;
-      animation: sectionPageIn .25s ease;
-      -webkit-overflow-scrolling: touch;
+      position:fixed;inset:0;z-index:99999;width:100%;height:100%;
+      height:100dvh;overflow-y:auto;background:#f4f7fc;direction:rtl;
+      animation:sectionPageIn .25s ease;-webkit-overflow-scrolling:touch;
     }
-
     @keyframes sectionPageIn {
-      from {
-        opacity: 0;
-        transform: translateY(15px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from{opacity:0;transform:translateY(15px)}
+      to{opacity:1;transform:translateY(0)}
     }
-
     .section-page-header {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      min-height: 76px;
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 18px;
-      background: linear-gradient(135deg,#06377f,#0756b5);
-      color: #fff;
-      box-shadow: 0 4px 18px rgba(0,30,80,.18);
+      position:sticky;top:0;z-index:5;min-height:76px;display:flex;
+      align-items:center;gap:14px;padding:12px 18px;
+      background:linear-gradient(135deg,#06377f,#0756b5);color:#fff;
+      box-shadow:0 4px 18px rgba(0,30,80,.18);
     }
-
     .section-page-back {
-      width: 45px;
-      height: 45px;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,.3);
-      border-radius: 14px;
-      background: rgba(255,255,255,.15);
-      color: #fff;
-      font-size: 25px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width:45px;height:45px;border:1px solid #ffffff55;border-radius:14px;
+      background:#ffffff25;color:#fff;font-size:25px;cursor:pointer;
     }
-
-    .section-page-heading {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .section-page-heading h2 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .section-page-heading p {
-      margin: 5px 0 0;
-      color: rgba(255,255,255,.8);
-      font-size: 12px;
-    }
-
-    .section-page-body {
-      width: 100%;
-      max-width: 850px;
-      box-sizing: border-box;
-      margin: 0 auto;
-      padding: 20px 16px 45px;
-    }
-
+    .section-page-heading{flex:1;min-width:0}
+    .section-page-heading h2{margin:0;font-size:19px;color:#fff}
+    .section-page-heading p{margin:5px 0 0;color:#ffffffcc;font-size:12px}
+    .section-page-body{max-width:850px;margin:auto;padding:20px 16px 45px}
     .section-page-description {
-      background: #fff;
-      border: 1px solid #e7edf6;
-      border-radius: 18px;
-      padding: 17px;
-      margin-bottom: 18px;
-      color: #26364c;
-      font-size: 15px;
-      line-height: 1.9;
-      overflow-wrap: anywhere;
-      box-shadow: 0 5px 18px rgba(20,50,90,.05);
+      background:#fff;border:1px solid #e7edf6;border-radius:18px;
+      padding:17px;margin-bottom:18px;color:#26364c;line-height:1.9;
+      overflow-wrap:anywhere;box-shadow:0 5px 18px #14325a0d;
     }
-
     .section-page-body .section-content {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      padding: 0;
-      margin: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      animation: none;
+      display:block;width:100%;padding:0;margin:0;border:0;
+      border-radius:0;background:transparent;box-shadow:none;animation:none;
     }
-
-    .section-page-body .section-content::before {
-      display: none;
-    }
-
+    .section-page-body .section-content::before{display:none}
     .section-page-body .subitems {
-      display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 14px;
-      width: 100%;
-      margin-top: 16px;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;width:100%;margin-top:16px;
     }
-
     .section-page-body .subitem {
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-      padding: 15px;
-      border: 1px solid #e6edf6;
-      border-radius: 17px;
-      background: #fff;
-      box-shadow: 0 5px 18px rgba(20,50,90,.06);
-      overflow: hidden;
+      min-width:0;padding:15px;border:1px solid #e6edf6;
+      border-radius:17px;background:#fff;box-shadow:0 5px 18px #14325a0f;
+      overflow:hidden;
     }
-
-    .section-page-body .subitem p {
-      color: #26364c;
-      line-height: 1.9;
-      overflow-wrap: anywhere;
-    }
-
+    .section-page-body .subitem p{line-height:1.9;overflow-wrap:anywhere}
     .section-page-body .subitem img {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: auto;
-      max-height: 420px;
-      object-fit: contain;
-      border-radius: 12px;
-      margin: 8px auto;
+      display:block;width:100%;height:auto;max-height:420px;
+      object-fit:contain;border-radius:12px;margin:8px auto;
     }
-
     .section-page-body .action-link,
     .section-page-body .small-action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 45px;
-      box-sizing: border-box;
-      padding: 10px 16px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      cursor: pointer;
+      display:inline-flex;align-items:center;justify-content:center;
+      min-height:45px;padding:10px 16px;border-radius:12px;
+      text-decoration:none;font-weight:700;cursor:pointer;
     }
-
-    .section-page-body .pay-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-      margin-bottom: 14px;
+    .section-page-body input,.section-page-body select {
+      width:100%;min-width:0;min-height:48px;box-sizing:border-box;
+      border:1px solid #dce5f0;border-radius:12px;padding:10px 12px;
+      background:#fff;font-size:15px;
     }
-
-    .section-page-body input,
-    .section-page-body select {
-      width: 100%;
-      min-width: 0;
-      min-height: 48px;
-      box-sizing: border-box;
-      border: 1px solid #dce5f0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: #fff;
-      font-size: 15px;
-    }
-
     .section-page-empty {
-      padding: 25px 15px;
-      border: 1px dashed #cbd7e8;
-      border-radius: 16px;
-      background: #fff;
-      color: #64748b;
-      text-align: center;
-      line-height: 1.8;
+      padding:25px 15px;border:1px dashed #cbd7e8;border-radius:16px;
+      background:#fff;color:#64748b;text-align:center;line-height:1.8;
     }
-
-    @media (max-width: 560px) {
-      .section-page-header {
-        min-height: 68px;
-        padding: 10px 13px;
-      }
-
-      .section-page-heading h2 {
-        font-size: 17px;
-      }
-
-      .section-page-body {
-        padding: 15px 12px 35px;
-      }
-
-      .section-page-body .subitems {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .section-page-body .pay-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .section-page-overlay {
-        animation: none;
-      }
+    @media(max-width:560px) {
+      .section-page-header{min-height:68px;padding:10px 13px}
+      .section-page-heading h2{font-size:17px}
+      .section-page-body{padding:15px 12px 35px}
+      .section-page-body .subitems{grid-template-columns:1fr;gap:12px}
     }
   `;
-
   document.head.append(style);
 }
 
 function closeSectionPage() {
-  const page = document.getElementById("sectionPageOverlay");
-
-  if (page) {
-    page.remove();
-  }
-
+  document.getElementById("sectionPageOverlay")?.remove();
   document.body.style.overflow = "";
 }
 
@@ -438,13 +230,11 @@ function openSectionPage(index) {
   addSectionPageStyles();
 
   const section = siteState.sections[index];
-
   const overlay = document.createElement("div");
   overlay.id = "sectionPageOverlay";
   overlay.className = "section-page-overlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", section.title || "تفاصيل القسم");
 
   const header = document.createElement("header");
   header.className = "section-page-header";
@@ -454,7 +244,6 @@ function openSectionPage(index) {
   back.className = "section-page-back";
   back.textContent = "→";
   back.setAttribute("aria-label", "رجوع");
-
   back.addEventListener("click", closeSectionPage);
 
   const heading = document.createElement("div");
@@ -482,29 +271,17 @@ function openSectionPage(index) {
   const content = document.createElement("div");
   content.className = "section-content";
 
-  if (section.type === "vodafone") {
-    renderVodafone(content);
-  } else if (section.type === "instapay") {
-    renderInstapay(content);
-  }
+  if (section.type === "vodafone") renderVodafone(content);
+  if (section.type === "instapay") renderInstapay(content);
 
   const items = document.createElement("div");
   items.className = "subitems";
-
-  (section.items || []).forEach(item => {
-    items.append(renderItem(item));
-  });
-
+  (section.items || []).forEach(item => items.append(renderItem(item)));
   content.append(items);
 
-  const hasPayment = section.type === "vodafone" ||
-    section.type === "instapay";
+  const hasPayment = ["vodafone", "instapay"].includes(section.type);
 
-  if (
-    !section.text &&
-    !section.items?.length &&
-    !hasPayment
-  ) {
+  if (!section.text && !section.items?.length && !hasPayment) {
     const empty = document.createElement("div");
     empty.className = "section-page-empty";
     empty.textContent = "لا يوجد محتوى مضاف لهذا القسم حالياً.";
@@ -515,13 +292,10 @@ function openSectionPage(index) {
 
   overlay.append(header, body);
   document.body.append(overlay);
-
   document.body.style.overflow = "hidden";
 
   overlay.addEventListener("click", event => {
-    if (event.target === overlay) {
-      closeSectionPage();
-    }
+    if (event.target === overlay) closeSectionPage();
   });
 
   const escapeHandler = event => {
@@ -530,45 +304,30 @@ function openSectionPage(index) {
       document.removeEventListener("keydown", escapeHandler);
     }
   };
-
   document.addEventListener("keydown", escapeHandler);
-
   back.focus();
 }
 
-/* =========================================
-   عرض الصفحة الرئيسية والأزرار
-   ========================================= */
+/* عرض الصفحة الرئيسية */
 
 function render() {
   if (!siteState) return;
 
   document.title = siteState.name || "المحل";
 
-  if ($("storeName")) {
-    $("storeName").textContent = siteState.name || "";
-  }
-
-  if ($("storeSubtitle")) {
-    $("storeSubtitle").textContent = siteState.subtitle || "";
-  }
-
-  if ($("footerName")) {
-    $("footerName").textContent = siteState.name || "";
-  }
+  if ($("storeName")) $("storeName").textContent = siteState.name || "";
+  if ($("storeSubtitle")) $("storeSubtitle").textContent = siteState.subtitle || "";
+  if ($("footerName")) $("footerName").textContent = siteState.name || "";
 
   const customLine = $("customLine");
-
   if (customLine) {
     customLine.textContent = siteState.customLine || "";
     customLine.hidden = !siteState.customLine;
   }
 
   const logo = $("logoMark");
-
   if (logo) {
     logo.innerHTML = "";
-
     if (/^https?:\/\//i.test(siteState.logo || "")) {
       const img = document.createElement("img");
       img.src = siteState.logo;
@@ -581,37 +340,22 @@ function render() {
 
   const sections = $("sections");
   if (!sections) return;
-
   sections.innerHTML = "";
 
   siteState.sections.forEach((section, index) => {
     const wrap = document.createElement("div");
-
     const btn = document.createElement("button");
 
     btn.type = "button";
-    btn.className =
-      `section-button ${buttonClasses[index] || ""}`;
-
-    btn.style.setProperty(
-      "--button-color",
-      siteState.color || "#174c91"
-    );
-
+    btn.className = "section-button";
+    btn.style.setProperty("--button-color", siteState.color || "#174c91");
     btn.setAttribute("aria-expanded", "false");
-
     btn.innerHTML =
       '<span class="symbol"></span><span class="section-title"></span><span class="arrow">⌄</span>';
 
-    btn.querySelector(".symbol").textContent =
-      section.icon || "●";
-
-    btn.querySelector(".section-title").textContent =
-      section.title || "قسم";
-
-    btn.addEventListener("click", () => {
-      openSectionPage(index);
-    });
+    btn.querySelector(".symbol").textContent = section.icon || "●";
+    btn.querySelector(".section-title").textContent = section.title || "قسم";
+    btn.addEventListener("click", () => openSectionPage(index));
 
     wrap.append(btn);
     sections.append(wrap);
@@ -638,100 +382,46 @@ function renderItem(item) {
 
   if (item.url) {
     const a = document.createElement("a");
-
     a.className = "action-link";
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent = item.label || "فتح الرابط";
-
     box.append(a);
   }
 
   return box;
 }
 
-/* =========================================
-   فودافون كاش - المحافظ الثلاثة والتحويل
-   ========================================= */
+/* فودافون كاش */
 
 function renderVodafone(host) {
-  // التأكد من وجود محافظ صحيحة قبل عرض القائمة.
-  const savedWallets = Array.isArray(siteState?.wallets)
-    ? siteState.wallets.filter(
-        w => w && w.name && /^01\d{9}$/.test(
-          String(w.number || "").replace(/\s/g, "")
-        )
-      )
+  const wallets = Array.isArray(siteState?.wallets)
+    ? siteState.wallets
     : [];
 
-  const wallets = savedWallets.length
-    ? savedWallets
-    : structuredClone(DEFAULT_VODAFONE_WALLETS);
-
   const card = document.createElement("div");
-
   card.style.cssText = `
-    width:100%;
-    box-sizing:border-box;
-    padding:18px;
-    margin:12px 0;
-    border-radius:20px;
-    background:linear-gradient(145deg,#fff,#fff5f5);
-    border:1px solid #f4dada;
-    box-shadow:0 7px 22px rgba(190,30,45,.08);
-    direction:rtl;
-    text-align:right;
+    width:100%;box-sizing:border-box;padding:18px;margin:12px 0;
+    border-radius:20px;background:linear-gradient(145deg,#fff,#fff5f5);
+    border:1px solid #f4dada;box-shadow:0 7px 22px #be1e2d14;
+    direction:rtl;text-align:right;
   `;
 
   const heading = document.createElement("h3");
   heading.textContent = "الدفع عبر فودافون كاش";
-
-  heading.style.cssText = `
-    margin:0 0 8px;
-    color:#c82032;
-    font-size:19px;
-    font-weight:800;
-  `;
+  heading.style.cssText = "margin:0 0 8px;color:#c82032;font-size:19px;font-weight:800";
 
   const description = document.createElement("p");
   description.textContent = "اختر المحفظة التي تريد التحويل إليها";
-
-  description.style.cssText = `
-    margin:0 0 15px;
-    color:#687386;
-    font-size:13px;
-    line-height:1.8;
-  `;
+  description.style.cssText = "margin:0 0 15px;color:#687386;font-size:13px";
 
   const walletLabel = document.createElement("label");
   walletLabel.textContent = "اختر اسم صاحب المحفظة";
 
-  walletLabel.style.cssText = `
-    display:block;
-    margin-bottom:6px;
-    color:#344054;
-    font-size:14px;
-    font-weight:700;
-  `;
-
   const select = document.createElement("select");
-
   select.setAttribute("aria-label", "اختيار محفظة فودافون كاش");
-
-  select.style.cssText = `
-    width:100%;
-    min-height:52px;
-    box-sizing:border-box;
-    padding:10px 13px;
-    border:1px solid #e6caca;
-    border-radius:13px;
-    background:#fff;
-    color:#26364c;
-    font-size:16px;
-    font-weight:700;
-    margin-bottom:12px;
-  `;
+  select.style.cssText = "width:100%;min-height:52px;padding:10px;border:1px solid #e6caca;border-radius:13px;background:#fff;font-size:16px;margin:8px 0 12px";
 
   wallets.forEach((wallet, index) => {
     const option = document.createElement("option");
@@ -741,124 +431,42 @@ function renderVodafone(host) {
   });
 
   const numberBox = document.createElement("div");
-
-  numberBox.style.cssText = `
-    padding:12px 14px;
-    margin-bottom:15px;
-    border-radius:13px;
-    background:#fff;
-    border:1px solid #f0dddd;
-  `;
+  numberBox.style.cssText = "padding:12px 14px;margin-bottom:15px;border-radius:13px;background:#fff;border:1px solid #f0dddd";
 
   const numberLabel = document.createElement("div");
   numberLabel.textContent = "رقم المحفظة";
-
-  numberLabel.style.cssText = `
-    color:#87909d;
-    font-size:12px;
-    margin-bottom:5px;
-  `;
+  numberLabel.style.cssText = "color:#87909d;font-size:12px;margin-bottom:5px";
 
   const numberValue = document.createElement("div");
-
   numberValue.dir = "ltr";
-  numberValue.style.cssText = `
-    color:#b51e2e;
-    font-size:19px;
-    font-weight:800;
-    text-align:right;
-    letter-spacing:1px;
-  `;
-
+  numberValue.style.cssText = "color:#b51e2e;font-size:19px;font-weight:800;text-align:right";
   numberBox.append(numberLabel, numberValue);
 
   const amountLabel = document.createElement("label");
   amountLabel.textContent = "اكتب المبلغ المراد تحويله بالجنيه";
 
-  amountLabel.style.cssText = `
-    display:block;
-    margin-bottom:6px;
-    color:#344054;
-    font-size:14px;
-    font-weight:700;
-  `;
-
   const amount = document.createElement("input");
-
   amount.type = "number";
   amount.min = "1";
   amount.step = "0.01";
   amount.inputMode = "decimal";
   amount.placeholder = "مثال: 100";
-
-  amount.style.cssText = `
-    width:100%;
-    min-height:53px;
-    box-sizing:border-box;
-    padding:12px 14px;
-    border:1px solid #e6caca;
-    border-radius:13px;
-    background:#fff;
-    color:#26364c;
-    font-size:18px;
-    font-weight:700;
-    margin-bottom:15px;
-  `;
+  amount.style.cssText = "width:100%;min-height:53px;box-sizing:border-box;padding:12px;border:1px solid #e6caca;border-radius:13px;font-size:18px;margin:8px 0 15px";
 
   const copyButton = document.createElement("button");
-
   copyButton.type = "button";
   copyButton.className = "small-action";
   copyButton.textContent = "نسخ كود التحويل";
-
-  copyButton.style.cssText = `
-    width:100%;
-    min-height:50px;
-    margin-bottom:10px;
-    border:1px solid #c82032;
-    border-radius:13px;
-    background:#fff;
-    color:#c82032;
-    font-size:15px;
-    font-weight:800;
-    cursor:pointer;
-  `;
+  copyButton.style.cssText = "width:100%;min-height:50px;margin-bottom:10px;border:1px solid #c82032;border-radius:13px;background:#fff;color:#c82032;font-weight:800;cursor:pointer";
 
   const dialButton = document.createElement("a");
-
   dialButton.className = "action-link";
   dialButton.textContent = "فتح كود التحويل في الاتصال";
-
-  dialButton.style.cssText = `
-    display:flex;
-    width:100%;
-    min-height:53px;
-    box-sizing:border-box;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:12px;
-    border:0;
-    border-radius:13px;
-    background:linear-gradient(135deg,#e60023,#b90020);
-    color:#fff;
-    font-size:15px;
-    font-weight:800;
-    text-decoration:none;
-    box-shadow:0 5px 13px rgba(190,20,40,.18);
-  `;
+  dialButton.style.cssText = "display:flex;width:100%;min-height:53px;align-items:center;justify-content:center;margin-bottom:12px;border-radius:13px;background:linear-gradient(135deg,#e60023,#b90020);color:#fff;font-weight:800;text-decoration:none";
 
   const note = document.createElement("p");
-
-  note.textContent =
-    "سيتم فتح لوحة الاتصال بالكود جاهزاً. راجع الرقم والمبلغ، ثم اضغط اتصال وأكمل خطوات التأكيد بنفسك.";
-
-  note.style.cssText = `
-    margin:5px 0 0;
-    color:#777f8d;
-    font-size:12px;
-    line-height:1.9;
-    text-align:center;
-  `;
+  note.textContent = "سيتم فتح لوحة الاتصال بالكود جاهزاً. راجع الرقم والمبلغ، ثم اضغط اتصال وأكمل خطوات التأكيد بنفسك.";
+  note.style.cssText = "margin:5px 0 0;color:#777f8d;font-size:12px;line-height:1.9;text-align:center";
 
   function selectedWallet() {
     return wallets[Number(select.value)];
@@ -868,23 +476,18 @@ function renderVodafone(host) {
     const wallet = selectedWallet();
     const enteredAmount = amount.value.trim();
 
-    if (!wallet || !wallet.number) {
-      showToast("اختر المحفظة أولاً");
+    if (!wallet) {
+      showToast("لا توجد محافظ مضافة حالياً");
       return "";
     }
 
-    if (
-      !enteredAmount ||
-      !Number.isFinite(Number(enteredAmount)) ||
-      Number(enteredAmount) <= 0
-    ) {
+    if (!enteredAmount || !Number.isFinite(Number(enteredAmount)) || Number(enteredAmount) <= 0) {
       showToast("اكتب مبلغاً صحيحاً أولاً");
       amount.focus();
       return "";
     }
 
     const number = wallet.number.replace(/\D/g, "");
-
     if (!/^01\d{9}$/.test(number)) {
       showToast("رقم المحفظة غير صحيح");
       return "";
@@ -894,16 +497,12 @@ function renderVodafone(host) {
   }
 
   function updateWallet() {
-    const wallet = selectedWallet();
-
-    numberValue.textContent = wallet?.number || "";
-
+    numberValue.textContent = selectedWallet()?.number || "";
     dialButton.removeAttribute("href");
     dialButton.style.opacity = ".65";
   }
 
   select.addEventListener("change", updateWallet);
-
   amount.addEventListener("input", () => {
     dialButton.removeAttribute("href");
     dialButton.style.opacity = ".65";
@@ -911,17 +510,10 @@ function renderVodafone(host) {
 
   copyButton.addEventListener("click", async () => {
     const code = getTransferCode();
-
     if (!code) return;
-
     const wallet = selectedWallet();
-
     const details =
-      `فودافون كاش\n` +
-      `المستفيد: ${wallet.name}\n` +
-      `رقم المحفظة: ${wallet.number}\n` +
-      `المبلغ: ${amount.value} جنيه\n` +
-      `كود التحويل: ${code}`;
+      `فودافون كاش\nالمستفيد: ${wallet.name}\nرقم المحفظة: ${wallet.number}\nالمبلغ: ${amount.value} جنيه\nكود التحويل: ${code}`;
 
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -933,15 +525,11 @@ function renderVodafone(host) {
         temporary.style.opacity = "0";
         document.body.append(temporary);
         temporary.select();
-
         const copied = document.execCommand("copy");
         temporary.remove();
-
         if (!copied) throw new Error("تعذر النسخ");
       }
-
       showToast("تم نسخ بيانات وكود التحويل");
-
     } catch {
       showToast("تعذر النسخ، حاول مرة أخرى");
     }
@@ -949,175 +537,68 @@ function renderVodafone(host) {
 
   dialButton.addEventListener("click", event => {
     const code = getTransferCode();
-
     if (!code) {
       event.preventDefault();
       return;
     }
-
-    const dialCode = code.replace("#", "%23");
-
-    dialButton.href = `tel:${dialCode}`;
+    dialButton.href = `tel:${code.replace("#", "%23")}`;
   });
 
   updateWallet();
 
-  card.append(
-    heading,
-    description,
-    walletLabel,
-    select,
-    numberBox,
-    amountLabel,
-    amount,
-    copyButton,
-    dialButton,
-    note
-  );
+  if (!wallets.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "لا توجد محافظ مضافة حالياً.";
+    card.append(heading, empty);
+  } else {
+    card.append(
+      heading, description, walletLabel, select, numberBox,
+      amountLabel, amount, copyButton, dialButton, note
+    );
+  }
 
   host.append(card);
 }
 
-/* =========================================
-   تصميم إنستا باي - بدون تغيير
-   ========================================= */
+/* إنستا باي */
 
 function renderInstapay(host) {
-  const accounts = siteState.instapay.filter(
-    a => a.ipa || a.url
-  );
+  const accounts = Array.isArray(siteState.instapay)
+    ? siteState.instapay.filter(a => a.ipa || a.url)
+    : [];
 
   const card = document.createElement("div");
-
   card.style.cssText = `
-    width:100%;
-    box-sizing:border-box;
-    margin:14px 0;
-    padding:18px;
-    border-radius:22px;
-    background:linear-gradient(145deg,#ffffff,#f4f0ff);
-    border:1px solid #e7dcff;
-    box-shadow:0 8px 25px rgba(91,45,145,.10);
-    direction:rtl;
-    text-align:right;
-    animation:instaAppear .3s ease;
+    width:100%;box-sizing:border-box;margin:14px 0;padding:18px;
+    border-radius:22px;background:linear-gradient(145deg,#fff,#f4f0ff);
+    border:1px solid #e7dcff;box-shadow:0 8px 25px #5b2d911a;
+    direction:rtl;text-align:right;
   `;
 
   const style = document.createElement("style");
-
   style.textContent = `
-    @keyframes instaAppear {
-      from { opacity:0; transform:translateY(-10px); }
-      to { opacity:1; transform:translateY(0); }
-    }
-
-    .insta-input {
-      width:100%;
-      box-sizing:border-box;
-      min-height:48px;
-      border:1px solid #e3d9f5;
-      border-radius:13px;
-      padding:11px 13px;
-      background:#fff;
-      color:#27203a;
-      font-size:15px;
-      outline:none;
-      margin-top:8px;
-    }
-
-    .insta-input:focus {
-      border-color:#7137bd;
-      box-shadow:0 0 0 3px rgba(113,55,189,.10);
-    }
-
-    .insta-main-btn {
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      width:100%;
-      min-height:50px;
-      box-sizing:border-box;
-      border:0;
-      border-radius:14px;
-      background:linear-gradient(135deg,#7137bd,#4b168c);
-      color:#fff;
-      font-size:15px;
-      font-weight:700;
-      text-decoration:none;
-      margin-top:13px;
-      cursor:pointer;
-      box-shadow:0 6px 15px rgba(91,35,151,.20);
-    }
-
-    .insta-copy-btn {
-      min-height:44px;
-      padding:9px 12px;
-      border:1px solid #ded0f3;
-      border-radius:12px;
-      background:#fff;
-      color:#57269a;
-      font-weight:700;
-      font-size:13px;
-      cursor:pointer;
-    }
-
-    .insta-account-box {
-      background:#fff;
-      border:1px solid #e9e0f5;
-      border-radius:14px;
-      padding:13px;
-      margin-top:12px;
-    }
+    .insta-input{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #e3d9f5;border-radius:13px;padding:11px 13px;background:#fff;color:#27203a;font-size:15px;margin-top:8px}
+    .insta-main-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;box-sizing:border-box;border:0;border-radius:14px;background:linear-gradient(135deg,#7137bd,#4b168c);color:#fff;font-size:15px;font-weight:700;text-decoration:none;margin-top:13px}
+    .insta-copy-btn{min-height:44px;padding:9px 12px;border:1px solid #ded0f3;border-radius:12px;background:#fff;color:#57269a;font-weight:700;font-size:13px;cursor:pointer}
+    .insta-account-box{background:#fff;border:1px solid #e9e0f5;border-radius:14px;padding:13px;margin-top:12px}
   `;
-
   card.append(style);
 
   const header = document.createElement("div");
-
-  header.style.cssText = `
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin-bottom:16px;
-  `;
+  header.style.cssText = "display:flex;align-items:center;gap:12px;margin-bottom:16px";
 
   const logo = document.createElement("div");
-
   logo.textContent = "IP";
-  logo.style.cssText = `
-    width:48px;
-    height:48px;
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:15px;
-    background:linear-gradient(135deg,#7137bd,#4b168c);
-    color:white;
-    font-size:19px;
-    font-weight:900;
-    box-shadow:0 5px 12px rgba(91,35,151,.20);
-  `;
+  logo.style.cssText = "width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:15px;background:linear-gradient(135deg,#7137bd,#4b168c);color:white;font-size:19px;font-weight:900";
 
   const heading = document.createElement("div");
-
   const title = document.createElement("div");
   title.textContent = "الدفع عبر إنستا باي";
-
-  title.style.cssText = `
-    color:#38205b;
-    font-size:17px;
-    font-weight:800;
-  `;
+  title.style.cssText = "color:#38205b;font-size:17px;font-weight:800";
 
   const subtitle = document.createElement("div");
   subtitle.textContent = "ادفع بسهولة وأمان";
-
-  subtitle.style.cssText = `
-    color:#88799e;
-    font-size:12px;
-    margin-top:4px;
-  `;
+  subtitle.style.cssText = "color:#88799e;font-size:12px;margin-top:4px";
 
   heading.append(title, subtitle);
   header.append(logo, heading);
@@ -1135,25 +616,14 @@ function renderInstapay(host) {
   const label = document.createElement("label");
   label.textContent = "اختر حساب الدفع";
 
-  label.style.cssText = `
-    display:block;
-    color:#514064;
-    font-size:13px;
-    font-weight:700;
-    margin-bottom:5px;
-  `;
-
   const select = document.createElement("select");
   select.className = "insta-input";
   select.setAttribute("aria-label", "اختيار حساب إنستا باي");
 
   accounts.forEach((account, index) => {
     const option = document.createElement("option");
-
     option.value = String(index);
-    option.textContent =
-      `${account.name || "الحساب"} — ${account.ipa || ""}`;
-
+    option.textContent = `${account.name || "الحساب"} — ${account.ipa || ""}`;
     select.append(option);
   });
 
@@ -1164,49 +634,23 @@ function renderInstapay(host) {
 
   const accountTitle = document.createElement("div");
   accountTitle.textContent = "عنوان الدفع IPA";
-
-  accountTitle.style.cssText = `
-    color:#8a7b9d;
-    font-size:12px;
-    margin-bottom:7px;
-  `;
+  accountTitle.style.cssText = "color:#8a7b9d;font-size:12px;margin-bottom:7px";
 
   const accountValue = document.createElement("div");
-
   accountValue.dir = "ltr";
-  accountValue.style.cssText = `
-    color:#452174;
-    font-size:16px;
-    font-weight:800;
-    overflow-wrap:anywhere;
-    text-align:left;
-  `;
+  accountValue.style.cssText = "color:#452174;font-size:16px;font-weight:800;overflow-wrap:anywhere;text-align:left";
 
   const copyAccount = document.createElement("button");
   copyAccount.type = "button";
   copyAccount.className = "insta-copy-btn";
   copyAccount.textContent = "نسخ عنوان الدفع";
-
   copyAccount.style.marginTop = "12px";
-
-  accountBox.append(
-    accountTitle,
-    accountValue,
-    copyAccount
-  );
-
+  accountBox.append(accountTitle, accountValue, copyAccount);
   card.append(accountBox);
 
   const amountLabel = document.createElement("label");
   amountLabel.textContent = "المبلغ المراد تحويله";
-
-  amountLabel.style.cssText = `
-    display:block;
-    color:#514064;
-    font-size:13px;
-    font-weight:700;
-    margin-top:16px;
-  `;
+  amountLabel.style.cssText = "display:block;color:#514064;font-size:13px;font-weight:700;margin-top:16px";
 
   const amount = document.createElement("input");
   amount.className = "insta-input";
@@ -1214,18 +658,13 @@ function renderInstapay(host) {
   amount.min = "1";
   amount.step = "0.01";
   amount.placeholder = "اكتب المبلغ بالجنيه";
-
   card.append(amountLabel, amount);
 
   const copyDetails = document.createElement("button");
   copyDetails.type = "button";
   copyDetails.className = "insta-copy-btn";
   copyDetails.textContent = "نسخ بيانات التحويل";
-
-  copyDetails.style.cssText = `
-    width:100%;
-    margin-top:12px;
-  `;
+  copyDetails.style.cssText = "width:100%;margin-top:12px";
 
   const open = document.createElement("a");
   open.className = "insta-main-btn";
@@ -1234,17 +673,8 @@ function renderInstapay(host) {
   open.textContent = "فتح رابط الدفع ←";
 
   const note = document.createElement("div");
-
-  note.textContent =
-    "راجع اسم المستفيد والمبلغ داخل تطبيق إنستا باي قبل تأكيد التحويل.";
-
-  note.style.cssText = `
-    color:#88799e;
-    font-size:11px;
-    line-height:1.8;
-    text-align:center;
-    margin-top:12px;
-  `;
+  note.textContent = "راجع اسم المستفيد والمبلغ داخل تطبيق إنستا باي قبل تأكيد التحويل.";
+  note.style.cssText = "color:#88799e;font-size:11px;line-height:1.8;text-align:center;margin-top:12px";
 
   function selected() {
     return accounts[Number(select.value)];
@@ -1252,17 +682,12 @@ function renderInstapay(host) {
 
   function updateAccount() {
     const account = selected();
-
     accountValue.textContent = account?.ipa || "لا يوجد عنوان دفع";
 
     let validUrl = "";
-
     try {
       const parsed = new URL((account?.url || "").trim());
-
-      if (parsed.protocol === "https:") {
-        validUrl = parsed.href;
-      }
+      if (parsed.protocol === "https:") validUrl = parsed.href;
     } catch {}
 
     if (validUrl) {
@@ -1289,13 +714,10 @@ function renderInstapay(host) {
         temporary.style.opacity = "0";
         document.body.append(temporary);
         temporary.select();
-
         const copied = document.execCommand("copy");
         temporary.remove();
-
         if (!copied) throw new Error("تعذر النسخ");
       }
-
       showToast(successMessage);
     } catch {
       showToast("تعذر النسخ، حاول مرة أخرى");
@@ -1303,37 +725,104 @@ function renderInstapay(host) {
   }
 
   copyAccount.addEventListener("click", () => {
-    const account = selected();
-
-    copyText(
-      account?.ipa || "",
-      "تم نسخ عنوان إنستا باي"
-    );
+    copyText(selected()?.ipa || "", "تم نسخ عنوان إنستا باي");
   });
 
   copyDetails.addEventListener("click", () => {
     const account = selected();
-
     const details =
-      `إنستا باي\n` +
-      `المستفيد: ${account?.name || ""}\n` +
-      `عنوان الدفع: ${account?.ipa || ""}\n` +
-      `المبلغ: ${amount.value || "غير محدد"} جنيه`;
-
+      `إنستا باي\nالمستفيد: ${account?.name || ""}\nعنوان الدفع: ${account?.ipa || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
     copyText(details, "تم نسخ بيانات التحويل");
   });
 
   select.addEventListener("change", updateAccount);
-
   updateAccount();
 
   card.append(copyDetails, open, note);
   host.append(card);
 }
 
-/* =========================================
-   نهاية تصميم إنستا باي
-   ========================================= */
+/* أدوات لوحة التحكم */
+
+function editorButton(label, color, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.style.cssText = `
+    min-height:40px;padding:8px 12px;border:0;border-radius:10px;
+    background:${color};color:#fff;font-weight:700;cursor:pointer;
+  `;
+  button.addEventListener("click", action);
+  return button;
+}
+
+function captureEditors() {
+  if (!$("buttonEditors")) return;
+
+  const updated = collectState();
+  siteState = normalizeState(updated);
+}
+
+function addSection() {
+  try {
+    captureEditors();
+
+    if (siteState.sections.length >= 30) {
+      showToast("وصلت للحد الأقصى وهو 30 قسماً");
+      return;
+    }
+
+    siteState.sections.push({
+      title: "قسم جديد",
+      icon: "🛍️",
+      type: "",
+      text: "",
+      items: []
+    });
+
+    renderEditors();
+    showToast("تمت إضافة قسم جديد");
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function deleteSection(index) {
+  try {
+    captureEditors();
+
+    if (siteState.sections.length <= 1) {
+      showToast("يجب الاحتفاظ بقسم واحد على الأقل");
+      return;
+    }
+
+    const sectionName = siteState.sections[index]?.title || "القسم";
+    if (!confirm(`هل تريد حذف "${sectionName}"؟`)) return;
+
+    siteState.sections.splice(index, 1);
+    renderEditors();
+    showToast("تم حذف القسم. اضغط حفظ التعديلات لتأكيد الحذف");
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function moveSection(index, direction) {
+  try {
+    captureEditors();
+
+    const target = index + direction;
+    if (target < 0 || target >= siteState.sections.length) return;
+
+    const sections = siteState.sections;
+    [sections[index], sections[target]] = [sections[target], sections[index]];
+
+    renderEditors();
+    showToast("تم تغيير ترتيب الأقسام. اضغط حفظ التعديلات");
+  } catch (error) {
+    showToast(error.message);
+  }
+}
 
 function renderEditors() {
   $("editName").value = siteState.name || "";
@@ -1342,75 +831,87 @@ function renderEditors() {
   $("editColor").value = siteState.color || "#174c91";
 
   if ($("editCustomLine")) {
-    $("editCustomLine").value =
-      siteState.customLine || "";
+    $("editCustomLine").value = siteState.customLine || "";
   }
 
-  // ضمان عرض المحافظ الافتراضية في لوحة التحكم أيضاً.
-  const editorWallets = Array.isArray(siteState.wallets)
-    ? siteState.wallets
-    : [];
-
-  $("editWallets").value = editorWallets
+  $("editWallets").value = (siteState.wallets || [])
     .map(w => `${w.name} | ${w.number}`)
     .join("\n");
 
-  $("editInstapay").value = siteState.instapay
+  $("editInstapay").value = (siteState.instapay || [])
     .map(a => `${a.name} | ${a.ipa} | ${a.url || ""}`)
     .join("\n");
 
-  $("buttonEditors").innerHTML = "";
+  const editors = $("buttonEditors");
+  editors.innerHTML = "";
 
-  siteState.sections.forEach((s, i) => {
+  const topControls = document.createElement("div");
+  topControls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px";
+
+  topControls.append(
+    editorButton("＋ إضافة قسم جديد", "#16734a", addSection)
+  );
+
+  const count = document.createElement("span");
+  count.textContent = `${siteState.sections.length} قسم`;
+  count.style.cssText = "align-self:center;color:#64748b;font-weight:700";
+  topControls.append(count);
+  editors.append(topControls);
+
+  siteState.sections.forEach((section, index) => {
     const box = document.createElement("div");
     box.className = "edit-section";
 
     const h = document.createElement("h4");
-    h.textContent = `الزر ${i + 1}`;
+    h.textContent = `القسم ${index + 1}`;
     box.append(h);
 
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px";
+
+    controls.append(
+      editorButton("↑ لأعلى", "#315b91", () => moveSection(index, -1)),
+      editorButton("↓ لأسفل", "#315b91", () => moveSection(index, 1)),
+      editorButton("حذف القسم", "#bd2938", () => deleteSection(index))
+    );
+    box.append(controls);
+
     const title = document.createElement("input");
-    title.placeholder = "اسم الزر";
-    title.value = s.title || "";
+    title.placeholder = "اسم القسم";
+    title.value = section.title || "";
     title.dataset.field = "title";
 
     const icon = document.createElement("input");
     icon.placeholder = "رمز أو إيموجي";
-    icon.value = s.icon || "";
+    icon.value = section.icon || "";
     icon.dataset.field = "icon";
 
     const type = document.createElement("select");
-
     type.innerHTML =
       '<option value="">قسم عادي</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
-
-    type.value = s.type || "";
+    type.value = section.type || "";
     type.dataset.field = "type";
 
     const textArea = document.createElement("textarea");
-
     textArea.placeholder = "وصف القسم";
-    textArea.value = s.text || "";
+    textArea.value = section.text || "";
     textArea.dataset.field = "text";
 
     const items = document.createElement("textarea");
-
     items.rows = 5;
-    items.placeholder = "محتوى القسم بصيغة JSON";
-    items.value = JSON.stringify(s.items || [], null, 2);
+    items.placeholder = 'محتوى القسم بصيغة JSON: [{"text":"نص","url":"https://example.com","label":"فتح الرابط"}]';
+    items.value = JSON.stringify(section.items || [], null, 2);
     items.dataset.field = "items";
 
     const fileLabel = document.createElement("label");
     fileLabel.textContent = "اختيار صور من الموبايل";
 
     const fileInput = document.createElement("input");
-
     fileInput.type = "file";
     fileInput.accept = "image/jpeg,image/png,image/webp";
     fileInput.multiple = true;
 
     const uploadButton = document.createElement("button");
-
     uploadButton.type = "button";
     uploadButton.className = "small-action";
     uploadButton.textContent = "رفع الصور للقسم";
@@ -1427,35 +928,24 @@ function renderEditors() {
       uploadButton.textContent = "جارٍ رفع الصور...";
 
       try {
-        let currentItems = JSON.parse(items.value || "[]");
-
+        const currentItems = JSON.parse(items.value || "[]");
         if (!Array.isArray(currentItems)) {
           throw new Error("محتوى القسم غير صحيح");
         }
 
         for (const file of files) {
-          if (
-            !["image/jpeg", "image/png", "image/webp"]
-              .includes(file.type)
-          ) {
-            throw new Error(
-              "اختر صور JPG أو PNG أو WEBP فقط"
-            );
+          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            throw new Error("اختر صور JPG أو PNG أو WEBP فقط");
           }
 
           if (file.size > 4 * 1024 * 1024) {
-            throw new Error(
-              "حجم الصورة أكبر من 4 ميجابايت"
-            );
+            throw new Error("حجم الصورة أكبر من 4 ميجابايت");
           }
 
           const image = await new Promise((resolve, reject) => {
             const reader = new FileReader();
-
             reader.onload = () => resolve(reader.result);
-            reader.onerror = () =>
-              reject(new Error("تعذرت قراءة الصورة"));
-
+            reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
             reader.readAsDataURL(file);
           });
 
@@ -1464,9 +954,7 @@ function renderEditors() {
             body: JSON.stringify({ image })
           });
 
-          if (!result.url) {
-            throw new Error("لم يرجع الخادم رابط الصورة");
-          }
+          if (!result.url) throw new Error("لم يرجع الخادم رابط الصورة");
 
           currentItems.push({
             text: "",
@@ -1477,69 +965,53 @@ function renderEditors() {
 
         items.value = JSON.stringify(currentItems, null, 2);
         fileInput.value = "";
-
         showToast("تم رفع الصور. اضغط حفظ التعديلات");
-
-      } catch (err) {
-        showToast(err.message);
-
+      } catch (error) {
+        showToast(error.message);
       } finally {
         uploadButton.disabled = false;
         uploadButton.textContent = "رفع الصور للقسم";
       }
     });
 
-    box.append(
-      title,
-      icon,
-      type,
-      textArea,
-      items,
-      fileLabel,
-      fileInput,
-      uploadButton
-    );
-
-    $("buttonEditors").append(box);
+    box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
+    editors.append(box);
   });
 }
 
 function collectState() {
   const updated = {
     ...siteState,
-
     name: $("editName").value.trim(),
     logo: $("editLogo").value.trim(),
     subtitle: $("editSubtitle").value.trim(),
     color: $("editColor").value,
-
     customLine: $("editCustomLine")
       ? $("editCustomLine").value.trim()
       : siteState.customLine || ""
   };
 
-  // لا تسمح بحفظ قائمة محافظ فارغة أو أرقام غير صحيحة.
-  const enteredWallets = $("editWallets").value
+  const walletLines = $("editWallets").value
     .split("\n")
-    .map(line => {
-      const parts = line.split("|");
+    .map(line => line.trim())
+    .filter(Boolean);
 
-      return {
-        name: (parts[0] || "").trim(),
-        number: (parts[1] || "").replace(/\s/g, "").trim()
-      };
-    })
-    .filter(w => w.name && /^01\d{9}$/.test(w.number));
+  updated.wallets = walletLines.map((line, index) => {
+    const parts = line.split("|");
+    const name = (parts[0] || "").trim();
+    const number = (parts[1] || "").replace(/\s/g, "");
 
-  updated.wallets = enteredWallets.length
-    ? enteredWallets
-    : structuredClone(DEFAULT_VODAFONE_WALLETS);
+    if (!name || !/^01\d{9}$/.test(number)) {
+      throw new Error(`بيانات المحفظة في السطر ${index + 1} غير صحيحة`);
+    }
+
+    return { name, number };
+  });
 
   updated.instapay = $("editInstapay").value
     .split("\n")
     .map(line => {
       const parts = line.split("|");
-
       return {
         name: (parts[0] || "").trim(),
         ipa: (parts[1] || "").trim(),
@@ -1550,24 +1022,18 @@ function collectState() {
 
   updated.sections = [];
 
-  document.querySelectorAll(".edit-section").forEach((box, i) => {
-    const get = field =>
-      box.querySelector(`[data-field="${field}"]`);
+  document.querySelectorAll(".edit-section").forEach((box, index) => {
+    const get = field => box.querySelector(`[data-field="${field}"]`);
 
     let items;
-
     try {
       items = JSON.parse(get("items").value || "[]");
     } catch {
-      throw new Error(
-        `صيغة محتوى الزر ${i + 1} غير صحيحة`
-      );
+      throw new Error(`صيغة محتوى القسم ${index + 1} غير صحيحة`);
     }
 
     if (!Array.isArray(items)) {
-      throw new Error(
-        `محتوى الزر ${i + 1} يجب أن يكون قائمة`
-      );
+      throw new Error(`محتوى القسم ${index + 1} يجب أن يكون قائمة`);
     }
 
     updated.sections.push({
@@ -1579,12 +1045,19 @@ function collectState() {
     });
   });
 
+  if (updated.sections.length < 1 || updated.sections.length > 30) {
+    throw new Error("يجب أن يكون عدد الأقسام من 1 إلى 30");
+  }
+
+  if (updated.sections.some(section => !section.title)) {
+    throw new Error("اكتب اسمًا لكل قسم قبل الحفظ");
+  }
+
   return updated;
 }
 
 async function saveState() {
   try {
-    // تطبيع البيانات قبل إرسالها للخادم وبعد الحفظ.
     const updated = normalizeState(collectState());
 
     await api("/api/admin/state", {
@@ -1593,11 +1066,9 @@ async function saveState() {
     });
 
     siteState = normalizeState(updated);
-
     render();
-
+    renderEditors();
     showToast("تم حفظ التعديلات بنجاح");
-
   } catch (error) {
     showToast(error.message);
   }
@@ -1606,18 +1077,12 @@ async function saveState() {
 async function loadState() {
   try {
     const data = await api("/api/state");
-
-    siteState = normalizeState(
-      data.state || defaultState
-    );
-
+    siteState = normalizeState(data.state || defaultState);
     render();
-
-  } catch (error) {
+  } catch {
     if (!siteState) {
       siteState = normalizeState(defaultState);
       render();
-
       showToast("تعذر تحميل البيانات من الخادم");
     }
   }
@@ -1625,7 +1090,6 @@ async function loadState() {
 
 async function login(event) {
   event.preventDefault();
-
   const password = $("loginPassword").value;
 
   try {
@@ -1635,22 +1099,14 @@ async function login(event) {
     });
 
     isAdmin = true;
-
     closeDialog("loginDialog");
-
     $("loginPassword").value = "";
-
     renderEditors();
     openDialog("adminDialog");
-
     showToast("تم تسجيل الدخول");
-
   } catch (error) {
-    if ($("loginError")) {
-      $("loginError").textContent = error.message;
-    } else {
-      showToast(error.message);
-    }
+    if ($("loginError")) $("loginError").textContent = error.message;
+    else showToast(error.message);
   }
 }
 
@@ -1667,11 +1123,8 @@ async function changePassword() {
       method: "POST",
       body: JSON.stringify({ password })
     });
-
     $("newPassword").value = "";
-
     showToast("تم تغيير كلمة المرور بنجاح");
-
   } catch (error) {
     showToast(error.message);
   }
@@ -1679,16 +1132,10 @@ async function changePassword() {
 
 async function logout() {
   try {
-    await api("/api/logout", {
-      method: "POST"
-    });
-
+    await api("/api/logout", { method: "POST" });
     isAdmin = false;
-
     closeDialog("adminDialog");
-
     showToast("تم تسجيل الخروج");
-
   } catch (error) {
     showToast(error.message);
   }
@@ -1700,10 +1147,7 @@ function setupEvents() {
       renderEditors();
       openDialog("adminDialog");
     } else {
-      if ($("loginError")) {
-        $("loginError").textContent = "";
-      }
-
+      if ($("loginError")) $("loginError").textContent = "";
       openDialog("loginDialog");
     }
   });
@@ -1715,26 +1159,15 @@ function setupEvents() {
     saveState();
   });
 
-  $("changePasswordButton")?.addEventListener(
-    "click",
-    changePassword
-  );
-
-  $("logoutButton")?.addEventListener(
-    "click",
-    logout
-  );
+  $("changePasswordButton")?.addEventListener("click", changePassword);
+  $("logoutButton")?.addEventListener("click", logout);
 
   $("loginDialog")?.addEventListener("click", event => {
-    if (event.target === $("loginDialog")) {
-      closeDialog("loginDialog");
-    }
+    if (event.target === $("loginDialog")) closeDialog("loginDialog");
   });
 
   $("adminDialog")?.addEventListener("click", event => {
-    if (event.target === $("adminDialog")) {
-      closeDialog("adminDialog");
-    }
+    if (event.target === $("adminDialog")) closeDialog("adminDialog");
   });
 }
 
@@ -1746,27 +1179,18 @@ function startRefresh() {
 
     try {
       const data = await api("/api/state");
+      const updated = normalizeState(data.state || defaultState);
 
-      const updated = normalizeState(
-        data.state || defaultState
-      );
-
-      if (
-        JSON.stringify(updated) !==
-        JSON.stringify(siteState)
-      ) {
+      if (JSON.stringify(updated) !== JSON.stringify(siteState)) {
         siteState = updated;
         render();
       }
-
     } catch {}
   }, 5000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupEvents();
-
   await loadState();
-
   startRefresh();
 });
