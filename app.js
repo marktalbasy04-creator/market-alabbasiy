@@ -13,16 +13,25 @@ const defaultState = {
   color: "#174c91",
   customLine: "",
   sections: [
-    { title: "القسم الأول", icon: "🛍️", text: "", items: [] },
+    { title: "عروض العباسي", icon: "🏷️", text: "", items: [] },
     { title: "القسم الثاني", icon: "⭐", text: "", items: [] },
-    { title: "القسم الثالث", icon: "🖼️", text: "", items: [] },
-    { title: "القسم الرابع", icon: "📍", text: "", items: [] },
+    { title: "دليفري", icon: "🛵", text: "", items: [] },
+    { title: "الموقع", icon: "🌐", text: "", items: [] },
     { title: "فودافون كاش", icon: "📱", type: "vodafone", text: "", items: [] },
-    { title: "إنستا باي", icon: "💳", type: "instapay", text: "", items: [] }
+    { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
   ],
   wallets: [],
   instapay: []
 };
+
+const buttonClasses = [
+  "section-button--offers",
+  "section-button--custom",
+  "section-button--delivery",
+  "section-button--site",
+  "section-button--vodafone",
+  "section-button--instapay"
+];
 
 function showToast(message) {
   const el = $("toast");
@@ -102,6 +111,21 @@ function normalizeState(state) {
     if (!Array.isArray(section.items)) section.items = [];
   });
 
+  // تحديث أسماء وأيقونات الأزرار مع الحفاظ على محتويات الأقسام.
+  const updateButton = (index, title, icon, type) => {
+    const section = result.sections[index];
+    section.title = title;
+    section.icon = icon;
+    if (type) section.type = type;
+  };
+
+  updateButton(0, "عروض العباسي", "🏷️");
+  // الزر الثاني يظل كما هو وقابلًا للتعديل.
+  updateButton(2, "دليفري", "🛵");
+  updateButton(3, "الموقع", "🌐");
+  updateButton(4, "فودافون كاش", "📱", "vodafone");
+  updateButton(5, "إنستا باي", "IP", "instapay");
+
   result.wallets = Array.isArray(result.wallets) ? result.wallets : [];
   result.instapay = Array.isArray(result.instapay) ? result.instapay : [];
 
@@ -148,7 +172,7 @@ function render() {
     const wrap = document.createElement("div");
 
     const btn = document.createElement("button");
-    btn.className = "section-button";
+    btn.className = `section-button ${buttonClasses[index] || ""}`;
     btn.style.setProperty("--button-color", siteState.color || "#174c91");
     btn.setAttribute("aria-expanded", String(window.openSection === index));
 
