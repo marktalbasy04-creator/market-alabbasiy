@@ -20,6 +20,7 @@ body {
 .hero {
   position: relative;
   overflow: hidden;
+  min-height: 245px;
   background:
     radial-gradient(ellipse at 50% 120%, #1679d9 0%, transparent 55%),
     linear-gradient(125deg, #0755b5, #052b70 65%, #064b9d);
@@ -31,13 +32,7 @@ body {
 }
 
 .hero::before {
-  content: "🛒";
-  position: absolute;
-  left: 12px;
-  top: 25px;
-  font-size: clamp(48px, 12vw, 95px);
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 7px 5px #001c4c70);
+  content: none;
 }
 
 .hero::after {
@@ -50,9 +45,19 @@ body {
   background: linear-gradient(90deg, #16a5ff, #fff, #ffcc25);
 }
 
+.hero-decoration {
+  position: absolute;
+  left: 12px;
+  top: 25px;
+  font-size: 85px;
+  filter: drop-shadow(0 5px 5px #001b4d80);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
 .brand {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -105,39 +110,39 @@ body {
 
 .hint {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: block;
   width: fit-content;
   max-width: 95%;
   margin: 25px auto 0;
   padding: 13px 23px;
-  color: #082e70;
-  background: linear-gradient(145deg, #fff, #eaf1ff);
-  border: 2px solid #d6e3ff;
+  color: #173b76;
+  background: linear-gradient(145deg, #fff7cf, #ffc928);
+  border: 2px solid #fff;
   border-radius: 50px;
   font-size: 16px;
   font-weight: 900;
-  box-shadow: 0 7px 18px #001d5550;
+  box-shadow: 0 5px 15px #001b4d55;
 }
 
 /* مساحة الأزرار */
 .container {
   max-width: 850px;
-  margin: 25px auto;
+  margin: 30px auto;
   padding: 0 13px;
 }
 
 .sections {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 17px;
 }
 
 /* شكل الأزرار الأساسي */
 .section-button {
   --accent: #1455a7;
   width: 100%;
-  min-height: 178px;
+  min-height: 180px;
   position: relative;
   overflow: hidden;
   border: 3px solid var(--accent);
@@ -384,6 +389,7 @@ body {
   cursor: pointer;
 }
 
+/* الدفع */
 .pay-row {
   display: flex;
   gap: 8px;
@@ -573,12 +579,13 @@ body {
 @media (max-width: 480px) {
   .hero {
     padding: 25px 10px 32px;
+    min-height: 215px;
   }
 
-  .hero::before {
-    left: 4px;
-    top: 12px;
+  .hero-decoration {
     font-size: 48px;
+    left: 5px;
+    top: 12px;
   }
 
   .brand {
