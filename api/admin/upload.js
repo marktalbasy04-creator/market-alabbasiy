@@ -1,3 +1,5 @@
+
+import { randomUUID } from "crypto";
 import { requireAdmin } from "../../lib/auth.js";
 
 export const config = {
@@ -10,31 +12,43 @@ export const config = {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   if (!requireAdmin(req)) {
-    return res.status(401).json({ error: "سجل الدخول مرة أخرى" });
+    return res.status(401).json({
+      error: "سجل الدخول مرة أخرى"
+    });
   }
 
   try {
-    const { image, type } = req.body || {};
+    const { image } = req.body || {};
 
-    if (!image || typeof image !== "string" || !image.startsWith("data:image/")) {
-      return res.status(400).json({ error: "الصورة غير صالحة" });
+    if (!image || typeof image !== "string") {
+      return res.status(400).json({
+        error: "الصورة غير صالحة"
+      });
     }
 
-    const match = image.match(/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/);
+    const match = image.match(
+      /^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/
+    );
 
     if (!match) {
-      return res.status(400).json({ error: "الصيغ المسموحة JPG وPNG وWEBP" });
+      return res.status(400).json({
+        error: "الصيغ المسموحة JPG وPNG وWEBP"
+      });
     }
 
     const ext = match[1] === "jpeg" ? "jpg" : match[1];
     const buffer = Buffer.from(match[2], "base64");
 
     if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
-      return res.status(413).json({ error: "حجم الصورة يجب ألا يتجاوز 4 ميجابايت" });
+      return res.status(413).json({
+        error: "حجم الصورة يجب ألا يتجاوز 4 ميجابايت"
+      });
     }
 
     const base = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -44,7 +58,7 @@ export default async function handler(req, res) {
       throw new Error("إعدادات Supabase غير مكتملة");
     }
 
-    const filename = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+    const filename = `${Date.now()}-${randomUUID()}.${ext}`;
     const path = `products/${filename}`;
 
     const response = await fetch(
@@ -62,18 +76,23 @@ export default async function handler(req, res) {
     );
 
     if (!response.ok) {
-      const detail = await response.text();
-      console.error(detail);
+      console.error(await response.text());
       throw new Error("تعذر رفع الصورة إلى التخزين");
     }
 
+    const url =
+      `${base}/storage/v1/object/public/market-images/${path}`;
+
     return res.status(200).json({
       ok: true,
-      url: `${base}/storage/v1/object/public/market-images/${path}`
+      url
     });
 
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: error.message || "حدث خطأ أثناء رفع الصورة" });
+
+    return res.status(500).json({
+      error: error.message || "حدث خطأ أثناء رفع الصورة"
+    });
   }
 }
