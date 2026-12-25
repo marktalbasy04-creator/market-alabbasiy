@@ -1,181 +1,4 @@
-const $ = (id) => document.getElementById(id);
 
-let siteState = null;
-let isAdmin = false;
-let toastTimer = null;
-let refreshTimer = null;
-
-const DEFAULT_INSTAPAY_URL =
-  "https://ipn.eg/S/ahmedakaram/instapay/5cphTb";
-
-const DEFAULT_DELIVERY_PHONE = "01006760999";
-
-const DEFAULT_VODAFONE_WALLETS = [
-  { name: "الحاج خالد", number: "01014969691" },
-  { name: "الحجة", number: "01068065558" },
-  { name: "أحمد كرم", number: "01061916867" }
-];
-
-const defaultState = {
-  name: "العباسي ماركت",
-  subtitle: "أهلاً وسهلاً بكم",
-  logo: "م",
-  color: "#174c91",
-  customLine: "",
-  deliveryPhone: DEFAULT_DELIVERY_PHONE,
-  sections: [
-    { title: "عروض العباسي", icon: "🏷️", text: "", items: [] },
-    { title: "القسم الثاني", icon: "⭐", text: "", items: [] },
-    { title: "دليفري", icon: "🛵", type: "delivery", text: "", items: [] },
-    { title: "الموقع", icon: "🌐", text: "", items: [] },
-    { title: "فودافون كاش", icon: "📱", type: "vodafone", text: "", items: [] },
-    { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
-  ],
-  wallets: structuredClone(DEFAULT_VODAFONE_WALLETS),
-  instapay: [
-    {
-      name: "العباسي ماركت",
-      ipa: "ahmedakaram@instapay",
-      url: DEFAULT_INSTAPAY_URL
-    }
-  ]
-};
-
-function showToast(message) {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
-}
-
-async function api(url, options = {}) {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-
-  let data = {};
-  try {
-    data = await res.json();
-  } catch {}
-
-  if (!res.ok) throw new Error(data.error || "حدث خطأ في الاتصال");
-  return data;
-}
-
-function openDialog(id) {
-  const dialog = $(id);
-  if (!dialog) return;
-  if (typeof dialog.showModal === "function") {
-    if (!dialog.open) dialog.showModal();
-  } else {
-    dialog.style.display = "block";
-  }
-}
-
-function closeDialog(id) {
-  const dialog = $(id);
-  if (!dialog) return;
-  if (typeof dialog.close === "function") dialog.close();
-  else dialog.style.display = "none";
-}
-
-function normalizeState(state) {
-  const result = {
-    ...structuredClone(defaultState),
-    ...(state || {})
-  };
-
-  result.customLine =
-    typeof result.customLine === "string" ? result.customLine : "";
-
-  const deliveryPhone = String(
-    result.deliveryPhone || DEFAULT_DELIVERY_PHONE
-  ).replace(/\s/g, "");
-
-  result.deliveryPhone = /^01\d{9}$/.test(deliveryPhone)
-    ? deliveryPhone
-    : DEFAULT_DELIVERY_PHONE;
-
-  result.sections = Array.isArray(result.sections)
-    ? result.sections
-    : structuredClone(defaultState.sections);
-
-  result.sections = result.sections
-    .filter(section => section && typeof section === "object")
-    .map(section => {
-      const sectionTitle = String(section.title || "");
-      const validTypes = ["vodafone", "instapay", "delivery"];
-
-      let sectionType = validTypes.includes(section.type)
-        ? section.type
-        : "";
-
-      // ربط قسم الدليفري القديم تلقائياً بنوع الدليفري.
-      if (
-        !sectionType &&
-        /دليفري|توصيل/i.test(sectionTitle)
-      ) {
-        sectionType = "delivery";
-      }
-
-      return {
-        title: sectionTitle,
-        icon: String(section.icon || ""),
-        type: sectionType,
-        text: String(section.text || ""),
-        items: Array.isArray(section.items) ? section.items : []
-      };
-    });
-
-  // لا نعيد المحافظ الافتراضية إذا كانت هناك قائمة محفوظة فارغة.
-  if (!Array.isArray(result.wallets)) {
-    result.wallets = structuredClone(DEFAULT_VODAFONE_WALLETS);
-  } else {
-    result.wallets = result.wallets
-      .filter(w => w && typeof w === "object")
-      .map(w => ({
-        name: String(w.name || "").trim(),
-        number: String(w.number || "").replace(/\s/g, "")
-      }))
-      .filter(w => w.name && /^01\d{9}$/.test(w.number));
-  }
-
-  if (!Array.isArray(result.instapay)) {
-    result.instapay = structuredClone(defaultState.instapay);
-  } else {
-    result.instapay = result.instapay
-      .filter(a => a && typeof a === "object")
-      .map(a => ({
-        name: String(a.name || ""),
-        ipa: String(a.ipa || ""),
-        url: String(a.url || "")
-      }))
-      .filter(a => a.name || a.ipa || a.url);
-  }
-
-  return result;
-}
-
-/* صفحة القسم بكامل الشاشة */
-
-function addSectionPageStyles() {
-  if (document.getElementById("section-page-styles")) return;
-
-  const style = document.createElement("style");
-  style.id = "section-page-styles";
-  style.textContent = `
-    .section-page-overlay {
-      position:fixed;inset:0;z-index:99999;width:100%;height:100%;
-      height:100dvh;overflow-y:auto;background:#f4f7fc;direction:rtl;
-      animation:sectionPageIn .25s ease;-webkit-overflow-scrolling:touch;
-    }
-    @keyframes sectionPageIn {
       from{opacity:0;transform:translateY(15px)}
       to{opacity:1;transform:translateY(0)}
     }
@@ -276,16 +99,6 @@ function renderDelivery(host) {
   description.style.cssText =
     "margin:0 0 17px;color:#64748b;font-size:14px";
 
-  const numberBox = document.createElement("div");
-  numberBox.dir = "ltr";
-  numberBox.textContent = phone;
-  numberBox.style.cssText = `
-    padding:13px;margin:0 0 16px;border-radius:14px;
-    background:#fff;border:1px solid #e1eaf5;
-    color:#06377f;font-size:23px;font-weight:900;
-    letter-spacing:1px;
-  `;
-
   const buttons = document.createElement("div");
   buttons.style.cssText =
     "display:grid;grid-template-columns:1fr 1fr;gap:10px";
@@ -304,7 +117,7 @@ function renderDelivery(host) {
 
     const call = document.createElement("a");
     call.href = `tel:${phone}`;
-    call.textContent = "اتصال";
+    call.textContent = "اتصال هاتفي";
     call.style.cssText = `
       display:flex;align-items:center;justify-content:center;
       min-height:54px;border-radius:14px;background:#0756b5;
@@ -314,14 +127,15 @@ function renderDelivery(host) {
     buttons.append(whatsapp, call);
   } else {
     const warning = document.createElement("p");
-    warning.textContent = "رقم الدليفري غير صحيح، يرجى مراجعته من لوحة التحكم.";
+    warning.textContent =
+      "رقم الدليفري غير صحيح، يرجى مراجعته من لوحة التحكم.";
     warning.style.cssText = "color:#b42332;font-size:13px";
     card.append(icon, heading, warning);
     host.append(card);
     return;
   }
 
-  card.append(icon, heading, description, numberBox, buttons);
+  card.append(icon, heading, description, buttons);
   host.append(card);
 }
 
