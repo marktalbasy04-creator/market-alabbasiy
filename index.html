@@ -1,29 +1,30 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#174c91">
+  <meta name="theme-color" content="#0755b5">
   <title>العباسي ماركت</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
   <header class="hero">
+    <div class="hero-decoration" aria-hidden="true">🛒</div>
+
     <button class="brand" id="brandButton" aria-label="فتح لوحة التحكم">
       <span class="logo" id="logoMark">م</span>
-      <span>
+      <span class="brand-text">
         <strong id="storeName">العباسي ماركت</strong>
         <small id="storeSubtitle">أهلاً وسهلاً بكم</small>
       </span>
     </button>
-    <p class="hint">اضغط على أي قسم لعرض محتوياته</p>
+
+    <p class="hint">معنا كل احتياجاتك بأفضل الأسعار</p>
   </header>
 
   <main class="container">
     <section id="sections" class="sections" aria-label="أقسام المحل"></section>
-
     <div id="customLine" class="custom-line" hidden></div>
   </main>
 
@@ -42,7 +43,6 @@
 
   <dialog id="adminDialog" class="dialog admin-dialog">
     <form id="adminForm" class="dialog-card admin-card">
-
       <button type="button" class="close" data-close="adminDialog" aria-label="إغلاق">×</button>
 
       <h2>إدارة المحل</h2>
