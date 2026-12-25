@@ -1,4 +1,3 @@
-
 const $ = (id) => document.getElementById(id);
 
 let siteState = null;
@@ -8,6 +7,8 @@ let refreshTimer = null;
 
 const DEFAULT_INSTAPAY_URL =
   "https://ipn.eg/S/ahmedakaram/instapay/5cphTb";
+
+const DEFAULT_DELIVERY_PHONE = "01006760999";
 
 const DEFAULT_VODAFONE_WALLETS = [
   { name: "الحاج خالد", number: "01014969691" },
@@ -21,10 +22,11 @@ const defaultState = {
   logo: "م",
   color: "#174c91",
   customLine: "",
+  deliveryPhone: DEFAULT_DELIVERY_PHONE,
   sections: [
     { title: "عروض العباسي", icon: "🏷️", text: "", items: [] },
     { title: "القسم الثاني", icon: "⭐", text: "", items: [] },
-    { title: "دليفري", icon: "🛵", text: "", items: [] },
+    { title: "دليفري", icon: "🛵", type: "delivery", text: "", items: [] },
     { title: "الموقع", icon: "🌐", text: "", items: [] },
     { title: "فودافون كاش", icon: "📱", type: "vodafone", text: "", items: [] },
     { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
@@ -92,21 +94,44 @@ function normalizeState(state) {
   result.customLine =
     typeof result.customLine === "string" ? result.customLine : "";
 
+  const deliveryPhone = String(
+    result.deliveryPhone || DEFAULT_DELIVERY_PHONE
+  ).replace(/\s/g, "");
+
+  result.deliveryPhone = /^01\d{9}$/.test(deliveryPhone)
+    ? deliveryPhone
+    : DEFAULT_DELIVERY_PHONE;
+
   result.sections = Array.isArray(result.sections)
     ? result.sections
     : structuredClone(defaultState.sections);
 
   result.sections = result.sections
     .filter(section => section && typeof section === "object")
-    .map(section => ({
-      title: String(section.title || ""),
-      icon: String(section.icon || ""),
-      type: ["vodafone", "instapay"].includes(section.type)
+    .map(section => {
+      const sectionTitle = String(section.title || "");
+      const validTypes = ["vodafone", "instapay", "delivery"];
+
+      let sectionType = validTypes.includes(section.type)
         ? section.type
-        : "",
-      text: String(section.text || ""),
-      items: Array.isArray(section.items) ? section.items : []
-    }));
+        : "";
+
+      // ربط قسم الدليفري القديم تلقائياً بنوع الدليفري.
+      if (
+        !sectionType &&
+        /دليفري|توصيل/i.test(sectionTitle)
+      ) {
+        sectionType = "delivery";
+      }
+
+      return {
+        title: sectionTitle,
+        icon: String(section.icon || ""),
+        type: sectionType,
+        text: String(section.text || ""),
+        items: Array.isArray(section.items) ? section.items : []
+      };
+    });
 
   // لا نعيد المحافظ الافتراضية إذا كانت هناك قائمة محفوظة فارغة.
   if (!Array.isArray(result.wallets)) {
@@ -121,7 +146,6 @@ function normalizeState(state) {
       .filter(w => w.name && /^01\d{9}$/.test(w.number));
   }
 
-  // القائمة الفارغة تعني أن المستخدم حذف كل الحسابات.
   if (!Array.isArray(result.instapay)) {
     result.instapay = structuredClone(defaultState.instapay);
   } else {
@@ -223,6 +247,84 @@ function closeSectionPage() {
   document.body.style.overflow = "";
 }
 
+/* قسم الدليفري */
+
+function renderDelivery(host) {
+  const phone = String(
+    siteState?.deliveryPhone || DEFAULT_DELIVERY_PHONE
+  ).replace(/\s/g, "");
+
+  const card = document.createElement("div");
+  card.style.cssText = `
+    width:100%;box-sizing:border-box;padding:22px 18px;margin:12px 0;
+    border-radius:22px;background:linear-gradient(145deg,#fff,#f0f7ff);
+    border:1px solid #dce9f8;box-shadow:0 8px 25px #164b8514;
+    direction:rtl;text-align:center;
+  `;
+
+  const icon = document.createElement("div");
+  icon.textContent = "🛵";
+  icon.style.cssText = "font-size:48px;margin-bottom:8px";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "خدمة توصيل الطلبات";
+  heading.style.cssText =
+    "margin:0 0 8px;color:#06377f;font-size:21px;font-weight:900";
+
+  const description = document.createElement("p");
+  description.textContent = "للطلب أو الاستفسار تواصل معنا";
+  description.style.cssText =
+    "margin:0 0 17px;color:#64748b;font-size:14px";
+
+  const numberBox = document.createElement("div");
+  numberBox.dir = "ltr";
+  numberBox.textContent = phone;
+  numberBox.style.cssText = `
+    padding:13px;margin:0 0 16px;border-radius:14px;
+    background:#fff;border:1px solid #e1eaf5;
+    color:#06377f;font-size:23px;font-weight:900;
+    letter-spacing:1px;
+  `;
+
+  const buttons = document.createElement("div");
+  buttons.style.cssText =
+    "display:grid;grid-template-columns:1fr 1fr;gap:10px";
+
+  if (/^01\d{9}$/.test(phone)) {
+    const whatsapp = document.createElement("a");
+    whatsapp.href = `https://wa.me/20${phone.slice(1)}`;
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener noreferrer";
+    whatsapp.textContent = "واتساب";
+    whatsapp.style.cssText = `
+      display:flex;align-items:center;justify-content:center;
+      min-height:54px;border-radius:14px;background:#159b55;
+      color:#fff;font-size:16px;font-weight:800;text-decoration:none;
+    `;
+
+    const call = document.createElement("a");
+    call.href = `tel:${phone}`;
+    call.textContent = "اتصال";
+    call.style.cssText = `
+      display:flex;align-items:center;justify-content:center;
+      min-height:54px;border-radius:14px;background:#0756b5;
+      color:#fff;font-size:16px;font-weight:800;text-decoration:none;
+    `;
+
+    buttons.append(whatsapp, call);
+  } else {
+    const warning = document.createElement("p");
+    warning.textContent = "رقم الدليفري غير صحيح، يرجى مراجعته من لوحة التحكم.";
+    warning.style.cssText = "color:#b42332;font-size:13px";
+    card.append(icon, heading, warning);
+    host.append(card);
+    return;
+  }
+
+  card.append(icon, heading, description, numberBox, buttons);
+  host.append(card);
+}
+
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -273,15 +375,20 @@ function openSectionPage(index) {
 
   if (section.type === "vodafone") renderVodafone(content);
   if (section.type === "instapay") renderInstapay(content);
+  if (section.type === "delivery") renderDelivery(content);
 
   const items = document.createElement("div");
   items.className = "subitems";
   (section.items || []).forEach(item => items.append(renderItem(item)));
   content.append(items);
 
-  const hasPayment = ["vodafone", "instapay"].includes(section.type);
+  const hasSpecialContent = [
+    "vodafone",
+    "instapay",
+    "delivery"
+  ].includes(section.type);
 
-  if (!section.text && !section.items?.length && !hasPayment) {
+  if (!section.text && !section.items?.length && !hasSpecialContent) {
     const empty = document.createElement("div");
     empty.className = "section-page-empty";
     empty.textContent = "لا يوجد محتوى مضاف لهذا القسم حالياً.";
@@ -845,6 +952,51 @@ function renderEditors() {
   const editors = $("buttonEditors");
   editors.innerHTML = "";
 
+  /* إعدادات رقم الدليفري */
+
+  const deliveryBox = document.createElement("div");
+  deliveryBox.style.cssText = `
+    padding:15px;margin:12px 0 18px;border:1px solid #dce9f8;
+    border-radius:15px;background:#f5f9ff;direction:rtl;
+  `;
+
+  const deliveryHeading = document.createElement("h4");
+  deliveryHeading.textContent = "🛵 بيانات الدليفري";
+  deliveryHeading.style.cssText =
+    "margin:0 0 10px;color:#06377f;font-size:16px";
+
+  const deliveryLabel = document.createElement("label");
+  deliveryLabel.textContent = "رقم واتساب واتصال الدليفري";
+  deliveryLabel.style.cssText =
+    "display:block;margin-bottom:7px;font-weight:700";
+
+  const deliveryInput = document.createElement("input");
+  deliveryInput.id = "editDeliveryPhone";
+  deliveryInput.type = "tel";
+  deliveryInput.inputMode = "numeric";
+  deliveryInput.maxLength = 11;
+  deliveryInput.placeholder = "01006760999";
+  deliveryInput.value = siteState.deliveryPhone || DEFAULT_DELIVERY_PHONE;
+  deliveryInput.style.cssText = `
+    width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;
+    border:1px solid #cbd9eb;border-radius:11px;background:#fff;
+    font-size:17px;direction:ltr;text-align:right;
+  `;
+
+  const deliveryNote = document.createElement("p");
+  deliveryNote.textContent =
+    "اكتب رقم موبايل مصري مكوّن من 11 رقمًا ويبدأ بـ 01. سيتم استخدامه لزرّي واتساب والاتصال في قسم الدليفري فقط.";
+  deliveryNote.style.cssText =
+    "margin:8px 0 0;color:#64748b;font-size:12px;line-height:1.8";
+
+  deliveryBox.append(
+    deliveryHeading,
+    deliveryLabel,
+    deliveryInput,
+    deliveryNote
+  );
+  editors.append(deliveryBox);
+
   const topControls = document.createElement("div");
   topControls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px";
 
@@ -888,7 +1040,7 @@ function renderEditors() {
 
     const type = document.createElement("select");
     type.innerHTML =
-      '<option value="">قسم عادي</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
+      '<option value="">قسم عادي</option><option value="delivery">دليفري</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
     type.value = section.type || "";
     type.dataset.field = "type";
 
@@ -990,6 +1142,17 @@ function collectState() {
       ? $("editCustomLine").value.trim()
       : siteState.customLine || ""
   };
+
+  const deliveryInput = $("editDeliveryPhone");
+  const deliveryPhone = deliveryInput
+    ? deliveryInput.value.replace(/\s/g, "")
+    : siteState.deliveryPhone || DEFAULT_DELIVERY_PHONE;
+
+  if (!/^01\d{9}$/.test(deliveryPhone)) {
+    throw new Error("رقم الدليفري يجب أن يكون 11 رقمًا ويبدأ بـ 01");
+  }
+
+  updated.deliveryPhone = deliveryPhone;
 
   const walletLines = $("editWallets").value
     .split("\n")
