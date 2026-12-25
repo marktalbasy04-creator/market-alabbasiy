@@ -9,6 +9,12 @@ let refreshTimer = null;
 const DEFAULT_INSTAPAY_URL =
   "https://ipn.eg/S/ahmedakaram/instapay/5cphTb";
 
+const DEFAULT_VODAFONE_WALLETS = [
+  { name: "الحاج خالد", number: "01014969691" },
+  { name: "الحجة", number: "01068065558" },
+  { name: "أحمد كرم", number: "01061916867" }
+];
+
 const defaultState = {
   name: "العباسي ماركت",
   subtitle: "أهلاً وسهلاً بكم",
@@ -23,7 +29,7 @@ const defaultState = {
     { title: "فودافون كاش", icon: "📱", type: "vodafone", text: "", items: [] },
     { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
   ],
-  wallets: [],
+  wallets: structuredClone(DEFAULT_VODAFONE_WALLETS),
   instapay: [
     {
       name: "العباسي ماركت",
@@ -150,6 +156,11 @@ function normalizeState(state) {
   result.wallets = Array.isArray(result.wallets)
     ? result.wallets
     : [];
+
+  // إضافة المحافظ الافتراضية إذا لم تكن هناك محافظ محفوظة
+  if (result.wallets.length === 0) {
+    result.wallets = structuredClone(DEFAULT_VODAFONE_WALLETS);
+  }
 
   result.instapay = Array.isArray(result.instapay)
     ? result.instapay
@@ -633,6 +644,10 @@ function renderItem(item) {
   return box;
 }
 
+/* =========================================
+   فودافون كاش - المحافظ الثلاثة والتحويل
+   ========================================= */
+
 function renderVodafone(host) {
   const wallets = siteState.wallets.filter(w => w.number);
 
@@ -643,76 +658,320 @@ function renderVodafone(host) {
     return;
   }
 
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", "اختيار المحفظة");
+  const card = document.createElement("div");
 
-  wallets.forEach((w, i) => {
+  card.style.cssText = `
+    width:100%;
+    box-sizing:border-box;
+    padding:18px;
+    margin:12px 0;
+    border-radius:20px;
+    background:linear-gradient(145deg,#fff,#fff5f5);
+    border:1px solid #f4dada;
+    box-shadow:0 7px 22px rgba(190,30,45,.08);
+    direction:rtl;
+    text-align:right;
+  `;
+
+  const heading = document.createElement("h3");
+  heading.textContent = "الدفع عبر فودافون كاش";
+
+  heading.style.cssText = `
+    margin:0 0 8px;
+    color:#c82032;
+    font-size:19px;
+    font-weight:800;
+  `;
+
+  const description = document.createElement("p");
+  description.textContent = "اختر المحفظة التي تريد التحويل إليها";
+
+  description.style.cssText = `
+    margin:0 0 15px;
+    color:#687386;
+    font-size:13px;
+    line-height:1.8;
+  `;
+
+  const walletLabel = document.createElement("label");
+  walletLabel.textContent = "اختر اسم صاحب المحفظة";
+
+  walletLabel.style.cssText = `
+    display:block;
+    margin-bottom:6px;
+    color:#344054;
+    font-size:14px;
+    font-weight:700;
+  `;
+
+  const select = document.createElement("select");
+
+  select.setAttribute("aria-label", "اختيار محفظة فودافون كاش");
+
+  select.style.cssText = `
+    width:100%;
+    min-height:52px;
+    box-sizing:border-box;
+    padding:10px 13px;
+    border:1px solid #e6caca;
+    border-radius:13px;
+    background:#fff;
+    color:#26364c;
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:12px;
+  `;
+
+  wallets.forEach((wallet, index) => {
     const option = document.createElement("option");
-    option.value = String(i);
-    option.textContent = `${w.name} — ${w.number}`;
+    option.value = String(index);
+    option.textContent = wallet.name;
     select.append(option);
   });
 
+  const numberBox = document.createElement("div");
+
+  numberBox.style.cssText = `
+    padding:12px 14px;
+    margin-bottom:15px;
+    border-radius:13px;
+    background:#fff;
+    border:1px solid #f0dddd;
+  `;
+
+  const numberLabel = document.createElement("div");
+  numberLabel.textContent = "رقم المحفظة";
+
+  numberLabel.style.cssText = `
+    color:#87909d;
+    font-size:12px;
+    margin-bottom:5px;
+  `;
+
+  const numberValue = document.createElement("div");
+
+  numberValue.dir = "ltr";
+  numberValue.style.cssText = `
+    color:#b51e2e;
+    font-size:19px;
+    font-weight:800;
+    text-align:right;
+    letter-spacing:1px;
+  `;
+
+  numberBox.append(numberLabel, numberValue);
+
+  const amountLabel = document.createElement("label");
+  amountLabel.textContent = "اكتب المبلغ المراد تحويله بالجنيه";
+
+  amountLabel.style.cssText = `
+    display:block;
+    margin-bottom:6px;
+    color:#344054;
+    font-size:14px;
+    font-weight:700;
+  `;
+
   const amount = document.createElement("input");
+
   amount.type = "number";
   amount.min = "1";
-  amount.placeholder = "المبلغ بالجنيه";
+  amount.step = "0.01";
+  amount.inputMode = "decimal";
+  amount.placeholder = "مثال: 100";
 
-  const row = document.createElement("div");
-  row.className = "pay-row";
-  row.append(select, amount);
+  amount.style.cssText = `
+    width:100%;
+    min-height:53px;
+    box-sizing:border-box;
+    padding:12px 14px;
+    border:1px solid #e6caca;
+    border-radius:13px;
+    background:#fff;
+    color:#26364c;
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:15px;
+  `;
 
-  host.append(row);
+  const copyButton = document.createElement("button");
 
-  const selected = () => wallets[Number(select.value)];
+  copyButton.type = "button";
+  copyButton.className = "small-action";
+  copyButton.textContent = "نسخ كود التحويل";
 
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.className = "small-action";
-  copy.textContent = "نسخ الرقم";
+  copyButton.style.cssText = `
+    width:100%;
+    min-height:50px;
+    margin-bottom:10px;
+    border:1px solid #c82032;
+    border-radius:13px;
+    background:#fff;
+    color:#c82032;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+  `;
 
-  copy.onclick = () => {
-    const number = selected()?.number || "";
+  const dialButton = document.createElement("a");
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(number)
-        .then(() => showToast("تم نسخ رقم المحفظة"))
-        .catch(() => showToast("تعذر النسخ"));
-    } else {
-      showToast("تعذر النسخ من هذا المتصفح");
+  dialButton.className = "action-link";
+  dialButton.textContent = "فتح كود التحويل في الاتصال";
+
+  dialButton.style.cssText = `
+    display:flex;
+    width:100%;
+    min-height:53px;
+    box-sizing:border-box;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:12px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#e60023,#b90020);
+    color:#fff;
+    font-size:15px;
+    font-weight:800;
+    text-decoration:none;
+    box-shadow:0 5px 13px rgba(190,20,40,.18);
+  `;
+
+  const note = document.createElement("p");
+
+  note.textContent =
+    "سيتم فتح لوحة الاتصال بالكود جاهزاً. راجع الرقم والمبلغ، ثم اضغط اتصال وأكمل خطوات التأكيد بنفسك.";
+
+  note.style.cssText = `
+    margin:5px 0 0;
+    color:#777f8d;
+    font-size:12px;
+    line-height:1.9;
+    text-align:center;
+  `;
+
+  function selectedWallet() {
+    return wallets[Number(select.value)];
+  }
+
+  function getTransferCode() {
+    const wallet = selectedWallet();
+    const enteredAmount = amount.value.trim();
+
+    if (!wallet || !wallet.number) {
+      showToast("اختر المحفظة أولاً");
+      return "";
     }
-  };
 
-  const share = document.createElement("button");
-  share.type = "button";
-  share.className = "small-action";
-  share.textContent = "نسخ بيانات طلب الدفع";
-
-  share.onclick = () => {
-    const w = selected();
-
-    const text =
-      `فودافون كاش\nالمستفيد: ${w?.name || ""}\nالرقم: ${w?.number || ""}\nالمبلغ: ${amount.value || "غير محدد"} جنيه`;
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast("تم نسخ بيانات طلب الدفع"))
-        .catch(() => showToast("تعذر النسخ"));
-    } else {
-      showToast("تعذر النسخ من هذا المتصفح");
+    if (
+      !enteredAmount ||
+      !Number.isFinite(Number(enteredAmount)) ||
+      Number(enteredAmount) <= 0
+    ) {
+      showToast("اكتب مبلغاً صحيحاً أولاً");
+      amount.focus();
+      return "";
     }
-  };
 
-  const dial = document.createElement("a");
-  dial.className = "action-link";
-  dial.href = "tel:*9*7%23";
-  dial.textContent = "فتح شاشة الاتصال";
+    const number = wallet.number.replace(/\D/g, "");
 
-  host.append(copy, share, dial);
+    if (!/^01\d{9}$/.test(number)) {
+      showToast("رقم المحفظة غير صحيح");
+      return "";
+    }
+
+    // صيغة كود التحويل التي طلبها المستخدم:
+    // *9*7*رقم المحفظة*المبلغ#
+    return `*9*7*${number}*${enteredAmount}#`;
+  }
+
+  function updateWallet() {
+    const wallet = selectedWallet();
+
+    numberValue.textContent = wallet?.number || "";
+
+    dialButton.removeAttribute("href");
+    dialButton.style.opacity = ".65";
+  }
+
+  select.addEventListener("change", updateWallet);
+
+  amount.addEventListener("input", () => {
+    dialButton.removeAttribute("href");
+    dialButton.style.opacity = ".65";
+  });
+
+  copyButton.addEventListener("click", async () => {
+    const code = getTransferCode();
+
+    if (!code) return;
+
+    const wallet = selectedWallet();
+
+    const details =
+      `فودافون كاش\n` +
+      `المستفيد: ${wallet.name}\n` +
+      `رقم المحفظة: ${wallet.number}\n` +
+      `المبلغ: ${amount.value} جنيه\n` +
+      `كود التحويل: ${code}`;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(details);
+      } else {
+        const temporary = document.createElement("textarea");
+        temporary.value = details;
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.append(temporary);
+        temporary.select();
+
+        const copied = document.execCommand("copy");
+        temporary.remove();
+
+        if (!copied) throw new Error("تعذر النسخ");
+      }
+
+      showToast("تم نسخ بيانات وكود التحويل");
+
+    } catch {
+      showToast("تعذر النسخ، حاول مرة أخرى");
+    }
+  });
+
+  dialButton.addEventListener("click", event => {
+    const code = getTransferCode();
+
+    if (!code) {
+      event.preventDefault();
+      return;
+    }
+
+    // ترميز علامة # فقط حتى لا تُفسر كجزء من عنوان الرابط.
+    const dialCode = code.replace("#", "%23");
+
+    dialButton.href = `tel:${dialCode}`;
+  });
+
+  updateWallet();
+
+  card.append(
+    heading,
+    description,
+    walletLabel,
+    select,
+    numberBox,
+    amountLabel,
+    amount,
+    copyButton,
+    dialButton,
+    note
+  );
+
+  host.append(card);
 }
 
 /* =========================================
-   تصميم إنستا باي
+   تصميم إنستا باي - بدون تغيير
    ========================================= */
 
 function renderInstapay(host) {
