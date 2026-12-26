@@ -957,3 +957,116 @@ body {
   .section-button { min-height: 125px; }
   .section-button .symbol { width: 62px; height: 62px; min-height: 62px; flex-basis: 62px; font-size: 36px; }
 }
+
+
+/* InstaPay: مطابقة ألوان وأيقونة التطبيق الأصلية */
+.sections > div .section-button--instapay {
+  --app-color: #552078;
+  --app-bg: #09091d;
+  border-color: #e7e1ed;
+  background: linear-gradient(155deg,#fff 0%,#f8f6fb 100%);
+}
+.section-button--instapay .symbol {
+  width: 94px;
+  height: 94px;
+  min-height: 94px;
+  flex: 0 0 94px;
+  padding: 8px;
+  border: 0;
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(30,12,48,.14), inset 0 0 0 1px #eee8f2;
+  color: #552078;
+}
+.section-button--instapay .instapay-app-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 19px;
+  background: #fff;
+}
+.section-button--instapay .instapay-app-icon svg {
+  display: block;
+  width: 100%;
+  max-width: 84px;
+  height: auto;
+}
+.section-button--instapay .section-title {
+  color: #552078;
+  background: transparent;
+  font-family: Arial, Tahoma, sans-serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+.section-button--instapay .arrow {
+  color: #552078;
+  background: #f0e8f5;
+}
+.insta-app-head {
+  padding: 22px 18px 20px !important;
+  background: linear-gradient(180deg,#09091d 0%,#17112c 100%) !important;
+  color: #fff !important;
+  text-align: center;
+}
+.insta-brand-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px !important;
+}
+.insta-app-logo {
+  width: 92px !important;
+  height: 92px !important;
+  border-radius: 24px !important;
+  background: #fff !important;
+  color: #552078 !important;
+  box-shadow: 0 7px 18px #0005 !important;
+}
+.insta-app-logo svg {
+  display: block;
+  width: 82px;
+  height: 62px;
+}
+.insta-app-name {
+  color: #fff;
+  font-family: Arial,Tahoma,sans-serif;
+  font-size: 23px !important;
+  font-style: italic;
+  font-weight: 900 !important;
+}
+.insta-app-sub {
+  color: #e9dff2 !important;
+}
+.insta-secure {
+  border-color: #ffffff35 !important;
+  background: #ffffff12 !important;
+  color: #f2eafa;
+}
+.insta-input:focus {
+  border-color: #76509a !important;
+  box-shadow: 0 0 0 3px #76509a20 !important;
+}
+.insta-account-value { color: #552078 !important; }
+.insta-copy-btn {
+  border-color: #e4d9eb !important;
+  color: #552078 !important;
+}
+.insta-primary-btn {
+  background: linear-gradient(135deg,#76509a,#552078) !important;
+  box-shadow: 0 6px 14px #55207830 !important;
+}
+@media (max-width:480px) {
+  .section-button--instapay .symbol {
+    width: 70px;
+    height: 70px;
+    min-height: 70px;
+    flex-basis: 70px;
+    border-radius: 20px;
+  }
+  .section-button--instapay .instapay-app-icon { border-radius: 15px; }
+  .section-button--instapay .section-title { font-size: 12px; }
+  .insta-app-logo { width: 82px !important; height: 82px !important; }
+  .insta-app-logo svg { width: 74px; height: 56px; }
+}
