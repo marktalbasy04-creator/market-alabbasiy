@@ -416,7 +416,7 @@ function openSectionPage(index) {
   const ownerImageItem = isOwnerSection ? renderOwnerContact(content, section) : null;
   const items = document.createElement("div");
   items.className = "subitems";
-  (section.items || []).forEach(item => {
+  if (!isOwnerSection) (section.items || []).forEach(item => {
     if (item !== ownerImageItem) items.append(renderItem(item));
   });
   if (items.childElementCount) content.append(items);
@@ -1055,7 +1055,7 @@ function renderEditors() {
 
     const title = document.createElement("input");
     title.placeholder = "اسم القسم";
-    title.value = section.title || "";
+    title.value = index === 1 ? "الحاج خالد العباسي" : (section.title || "");
     title.dataset.field = "title";
 
     const icon = document.createElement("input");
