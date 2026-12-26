@@ -343,7 +343,7 @@ function openSectionPage(index) {
   heading.className = "section-page-heading";
 
   const title = document.createElement("h2");
-  title.textContent = section.title || "القسم";
+  title.textContent = section.type === "instapay" ? "InstaPay" : (section.title || "القسم");
 
   const subtitle = document.createElement("p");
   subtitle.textContent = siteState.name || "العباسي ماركت";
@@ -446,13 +446,21 @@ function render() {
 
     btn.type = "button";
     btn.className = "section-button";
+    if (section.type === "instapay") btn.classList.add("section-button--instapay");
     btn.style.setProperty("--button-color", siteState.color || "#174c91");
     btn.setAttribute("aria-expanded", "false");
     btn.innerHTML =
       '<span class="symbol"></span><span class="section-title"></span><span class="arrow">⌄</span>';
 
-    btn.querySelector(".symbol").textContent = section.icon || "●";
-    btn.querySelector(".section-title").textContent = section.title || "قسم";
+    const symbol = btn.querySelector(".symbol");
+    const sectionTitle = btn.querySelector(".section-title");
+    if (section.type === "instapay") {
+      symbol.innerHTML = '<span class="instapay-app-icon" aria-label="InstaPay"><svg viewBox="0 0 140 74" role="img" aria-hidden="true"><path fill="#552078" d="M12 8h15l-5 20H7zM4 37h15L9 68H-6z" transform="translate(8 0)"/><path fill="#ec796c" d="M43 7h16l23 30-25 31H39l25-31z"/><path fill="#f26a00" d="M70 7h16l23 30-25 31H66l25-31z"/><path fill="#76509a" d="M111 8h17c17 0 24 9 24 21 0 13-9 21-24 21h-19l-7 19H85l11-31h31c7 0 10-3 10-8s-3-8-10-8H96z" transform="translate(-20 0)"/></svg></span>';
+      sectionTitle.textContent = "InstaPay";
+    } else {
+      symbol.textContent = section.icon || "●";
+      sectionTitle.textContent = section.title || "قسم";
+    }
     btn.addEventListener("click", () => openSectionPage(index));
 
     wrap.append(btn);
@@ -675,7 +683,7 @@ function renderInstapay(host) {
   brandRow.className = "insta-brand-row";
   const logo = document.createElement("div");
   logo.className = "insta-app-logo";
-  logo.textContent = "IP";
+  logo.innerHTML = '<svg viewBox="0 0 140 74" aria-hidden="true"><path fill="#552078" d="M12 8h15l-5 20H7zM4 37h15L9 68H-6z" transform="translate(8 0)"/><path fill="#ec796c" d="M43 7h16l23 30-25 31H39l25-31z"/><path fill="#f26a00" d="M70 7h16l23 30-25 31H66l25-31z"/><path fill="#76509a" d="M111 8h17c17 0 24 9 24 21 0 13-9 21-24 21h-19l-7 19H85l11-31h31c7 0 10-3 10-8s-3-8-10-8H96z" transform="translate(-20 0)"/></svg>';
   const brandText = document.createElement("div");
   const brandName = document.createElement("div");
   brandName.className = "insta-app-name";
