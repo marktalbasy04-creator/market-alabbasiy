@@ -387,7 +387,7 @@ function openSectionPage(index) {
   heading.className = "section-page-heading";
 
   const title = document.createElement("h2");
-  title.textContent = section.type === "instapay" ? "InstaPay" : (section.title || "القسم");
+  title.textContent = index === 1 ? "الحاج خالد العباسي" : (section.type === "instapay" ? "InstaPay" : (section.title || "القسم"));
 
   const subtitle = document.createElement("p");
   subtitle.textContent = siteState.name || "العباسي ماركت";
@@ -398,7 +398,7 @@ function openSectionPage(index) {
   const body = document.createElement("main");
   body.className = "section-page-body";
 
-  if (section.text) {
+  if (section.text && index !== 1) {
     const description = document.createElement("div");
     description.className = "section-page-description";
     description.textContent = section.text;
@@ -474,10 +474,10 @@ function render() {
   const logo = $("logoMark");
   if (logo) {
     logo.innerHTML = "";
-    if (/^https?:\/\//i.test(siteState.logo || "")) {
+    if (OWNER_KHALED_PHOTO) {
       const img = document.createElement("img");
-      img.src = siteState.logo;
-      img.alt = "شعار المحل";
+      img.src = OWNER_KHALED_PHOTO;
+      img.alt = "الحاج خالد العباسي";
       logo.append(img);
     } else {
       logo.textContent = siteState.logo || "م";
@@ -519,7 +519,7 @@ function render() {
       sectionTitle.textContent = "الموقع";
     } else {
       symbol.textContent = section.icon || "●";
-      sectionTitle.textContent = section.title || "قسم";
+      sectionTitle.textContent = index === 1 ? "الحاج خالد العباسي" : (section.title || "قسم");
     }
     btn.addEventListener("click", () => openSectionPage(index));
 
