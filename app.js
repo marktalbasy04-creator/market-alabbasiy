@@ -447,6 +447,7 @@ function render() {
     btn.type = "button";
     btn.className = "section-button";
     if (section.type === "instapay") btn.classList.add("section-button--instapay");
+    if (section.type === "vodafone") btn.classList.add("section-button--vodafone");
     btn.style.setProperty("--button-color", siteState.color || "#174c91");
     btn.setAttribute("aria-expanded", "false");
     btn.innerHTML =
@@ -457,6 +458,9 @@ function render() {
     if (section.type === "instapay") {
       symbol.innerHTML = '<span class="instapay-app-icon" aria-label="InstaPay"><svg viewBox="0 0 140 74" role="img" aria-hidden="true"><path fill="#552078" d="M12 8h15l-5 20H7zM4 37h15L9 68H-6z" transform="translate(8 0)"/><path fill="#ec796c" d="M43 7h16l23 30-25 31H39l25-31z"/><path fill="#f26a00" d="M70 7h16l23 30-25 31H66l25-31z"/><path fill="#76509a" d="M111 8h17c17 0 24 9 24 21 0 13-9 21-24 21h-19l-7 19H85l11-31h31c7 0 10-3 10-8s-3-8-10-8H96z" transform="translate(-20 0)"/></svg></span>';
       sectionTitle.textContent = "InstaPay";
+    } else if (section.type === "vodafone") {
+      symbol.innerHTML = '<span class="vodafone-app-icon" aria-label="Vodafone Cash"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#ed1c24"/><path d="M34 17h32a5 5 0 0 1 5 5v56a5 5 0 0 1-5 5H34a5 5 0 0 1-5-5V22a5 5 0 0 1 5-5zm2 7v43h28V24zm9 50a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm9-1h5v7h-5z" fill="#fff"/><path d="M17 48c13 0 20-5 29-17l7-9 29 17c-9 17-23 25-42 23-9-1-16-5-23-14z" fill="#fff"/></svg></span>';
+      sectionTitle.textContent = "فودافون كاش";
     } else {
       symbol.textContent = section.icon || "●";
       sectionTitle.textContent = section.title || "قسم";
