@@ -1,0 +1,114 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0755b5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="العباسي ماركت">
+  <link rel="manifest" href="/admin/manifest.webmanifest">
+  <title>إدارة ماركت العباسي</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-decoration" aria-hidden="true">🛒</div>
+
+    <button class="brand" id="brandButton" aria-label="فتح لوحة التحكم">
+      <span class="logo" id="logoMark">م</span>
+      <span class="brand-text">
+        <strong id="storeName">العباسي ماركت</strong>
+        <small id="storeSubtitle">أهلاً وسهلاً بكم</small>
+      </span>
+    </button>
+
+    <p class="hint">معنا كل احتياجاتك بأفضل الأسعار</p>
+  </header>
+
+  <main class="container">
+    <section id="sections" class="sections" aria-label="أقسام المحل"></section>
+    <div id="customLine" class="custom-line" hidden></div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="loginDialog" class="dialog">
+    <form id="loginForm" class="dialog-card">
+      <button type="button" class="close" data-close="loginDialog" aria-label="إغلاق">×</button>
+      <h2>لوحة التحكم</h2>
+      <p>أدخل الرقم السري للمتابعة</p>
+      <input id="loginPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري" required>
+      <button class="primary" type="submit">دخول</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </dialog>
+
+  <dialog id="adminDialog" class="dialog admin-dialog">
+    <form id="adminForm" class="dialog-card admin-card">
+      <button type="button" class="close" data-close="adminDialog" aria-label="إغلاق">×</button>
+
+      <h2>إدارة المحل</h2>
+      <p class="muted">التعديلات المحفوظة تظهر للعملاء تلقائياً خلال ثوانٍ.</p>
+
+      <h3>بيانات المحل</h3>
+
+      <div class="field">
+        <label>اسم المحل</label>
+        <input id="editName" maxlength="80">
+      </div>
+
+      <div class="field">
+        <label>الشعار أو رابط صورة الشعار</label>
+        <input id="editLogo" maxlength="500" placeholder="مثال: م أو https://...">
+      </div>
+
+      <div class="field">
+        <label>وصف قصير أسفل الاسم</label>
+        <input id="editSubtitle" maxlength="120">
+      </div>
+
+      <div class="field">
+        <label>لون الأزرار</label>
+        <input id="editColor" type="color" value="#174c91">
+      </div>
+
+      <div class="admin-section-heading">
+        <h3>إدارة الأقسام</h3>
+        <p class="muted">أضف أقساماً جديدة، واحذف أو عدّل الأقسام الموجودة، وغيّر ترتيب ظهورها للزوار.</p>
+      </div>
+
+      <div id="buttonEditors" class="button-editors"></div>
+
+      <h3>الكتابة أسفل الأزرار</h3>
+      <div class="field">
+        <label>اكتب النص الذي تريد ظهوره للزوار</label>
+        <textarea id="editCustomLine" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
+      </div>
+
+      <h3>بيانات فودافون كاش</h3>
+      <p class="muted">اكتب كل محفظة في سطر: الاسم | الرقم. يمكنك حذف السطر لحذف المحفظة.</p>
+      <textarea id="editWallets" rows="4" placeholder="المحفظة الأولى | 01000000000"></textarea>
+
+      <h3>حسابات إنستا باي</h3>
+      <p class="muted">اكتب كل حساب في سطر: الاسم | عنوان IPA | رابط دفع (اختياري). يمكنك حذف السطر لحذف الحساب.</p>
+      <textarea id="editInstapay" rows="4" placeholder="الحساب الأول | name@instapay | https://..."></textarea>
+
+      <h3>تغيير الرقم السري</h3>
+      <input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً للاحتفاظ بالرقم الحالي">
+
+      <div class="actions">
+        <button class="primary" type="submit">حفظ التعديلات</button>
+        <button class="secondary" type="button" id="changePasswordButton">تغيير الرقم السري فقط</button>
+        <button class="secondary" type="button" id="logoutButton">تسجيل الخروج</button>
+      </div>
+
+      <p id="adminMessage" class="muted"></p>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
