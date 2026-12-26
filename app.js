@@ -330,7 +330,7 @@ function renderOwnerContact(host, section) {
   card.style.cssText = "width:100%;box-sizing:border-box;padding:25px 18px;margin:12px 0;border:1px solid #dce7f5;border-radius:22px;background:linear-gradient(145deg,#fff,#f3f7fd);box-shadow:0 8px 24px #123b7012;text-align:center;direction:rtl;";
   const photo = document.createElement("div");
   photo.style.cssText = "width:138px;height:138px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 4px 18px #123b7030;background:#e8eef8;display:grid;place-items:center;color:#174c91;font-size:48px;font-weight:900;";
-  if (imageItem && imageItem.image) {
+  if (OWNER_KHALED_PHOTO) {
     const img = document.createElement("img");
     img.src = OWNER_KHALED_PHOTO;
     img.alt = "الحاج خالد العباسي";
