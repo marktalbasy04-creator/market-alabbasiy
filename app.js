@@ -316,6 +316,42 @@ function renderDelivery(host) {
   host.append(card);
 }
 
+function renderOwnerContact(host, section) {
+  const imageItem = (section.items || []).find(item => item && item.image);
+  const card = document.createElement("div");
+  card.style.cssText = "width:100%;box-sizing:border-box;padding:25px 18px;margin:12px 0;border:1px solid #dce7f5;border-radius:22px;background:linear-gradient(145deg,#fff,#f3f7fd);box-shadow:0 8px 24px #123b7012;text-align:center;direction:rtl;";
+  const photo = document.createElement("div");
+  photo.style.cssText = "width:138px;height:138px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 4px 18px #123b7030;background:#e8eef8;display:grid;place-items:center;color:#174c91;font-size:48px;font-weight:900;";
+  if (imageItem && imageItem.image) {
+    const img = document.createElement("img");
+    img.src = imageItem.image;
+    img.alt = "الحاج خالد العباسي";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+    photo.append(img);
+  } else {
+    photo.textContent = "خ";
+  }
+  const name = document.createElement("h3");
+  name.textContent = "الحاج خالد العباسي";
+  name.style.cssText = "margin:0 0 18px;color:#173b76;font-size:22px;font-weight:900;";
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:auto;";
+  const whatsapp = document.createElement("a");
+  whatsapp.href = "https://wa.me/201014969691";
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener noreferrer";
+  whatsapp.textContent = "واتساب";
+  whatsapp.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#159b55;color:#fff;text-decoration:none;font-weight:900;font-size:16px;";
+  const call = document.createElement("a");
+  call.href = "tel:01014969691";
+  call.textContent = "اتصال";
+  call.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#0756b5;color:#fff;text-decoration:none;font-weight:900;font-size:16px;";
+  actions.append(whatsapp, call);
+  card.append(photo, name, actions);
+  host.append(card);
+  return imageItem;
+}
+
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -368,12 +404,16 @@ function openSectionPage(index) {
   if (section.type === "instapay") renderInstapay(content);
   if (section.type === "delivery") renderDelivery(content);
 
+  const isOwnerSection = index === 1;
+  const ownerImageItem = isOwnerSection ? renderOwnerContact(content, section) : null;
   const items = document.createElement("div");
   items.className = "subitems";
-  (section.items || []).forEach(item => items.append(renderItem(item)));
-  content.append(items);
+  (section.items || []).forEach(item => {
+    if (item !== ownerImageItem) items.append(renderItem(item));
+  });
+  if (items.childElementCount) content.append(items);
 
-  const hasSpecialContent = [
+  const hasSpecialContent = isOwnerSection || [
     "vodafone",
     "instapay",
     "delivery"
