@@ -874,3 +874,86 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* تصميم الأزرار كأيقونات تطبيقات مستقلة */
+.sections > div:nth-child(1) .section-button { --app-color:#f0a000; --app-bg:#fff2c9; }
+.sections > div:nth-child(2) .section-button { --app-color:#8844d6; --app-bg:#f0e3ff; }
+.sections > div:nth-child(3) .section-button { --app-color:#079653; --app-bg:#dcf8e9; }
+.sections > div:nth-child(4) .section-button { --app-color:#0878d1; --app-bg:#dff1ff; }
+.sections > div:nth-child(5) .section-button { --app-color:#e21e3a; --app-bg:#ffe4e9; }
+.sections > div:nth-child(6) .section-button { --app-color:#7134bd; --app-bg:#eee3ff; }
+
+.section-button {
+  min-height: 158px;
+  padding: 13px 8px 11px;
+  border: 1px solid #e5eaf2;
+  border-radius: 25px;
+  background: linear-gradient(155deg,#fff 0%,#f8faff 100%);
+  color: #172b49;
+  box-shadow: 0 7px 18px rgba(25,55,95,.10), inset 0 1px 0 #fff;
+  justify-content: center;
+  gap: 10px;
+}
+.section-button::before,
+.section-button::after { content: none; }
+.section-button .symbol {
+  width: 82px;
+  min-height: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--app-color,#1759a6);
+  background: linear-gradient(145deg,#fff,var(--app-bg,#eaf1ff));
+  border: 1px solid color-mix(in srgb,var(--app-color,#1759a6),white 78%);
+  box-shadow: 0 7px 14px color-mix(in srgb,var(--app-color,#1759a6),transparent 84%), inset 0 1px 0 #fff;
+  font-size: 48px;
+  text-shadow: none;
+}
+.section-button .section-title {
+  width: 100%;
+  min-height: 36px;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background: transparent;
+  color: #24364f;
+  font-size: clamp(12px,2.8vw,16px);
+  line-height: 1.4;
+}
+.section-button .arrow {
+  top: 8px;
+  right: 8px;
+  transform: none;
+  width: 23px;
+  height: 23px;
+  color: var(--app-color,#1759a6);
+  background: var(--app-bg,#eaf1ff);
+  font-size: 14px;
+}
+.section-button[aria-expanded="true"] {
+  transform: translateY(-3px);
+  outline: 2px solid var(--app-color,#1759a6);
+  outline-offset: 2px;
+  box-shadow: 0 10px 22px color-mix(in srgb,var(--app-color,#1759a6),transparent 82%);
+}
+.section-button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+  color: #fff;
+  background: var(--app-color,#1759a6);
+}
+.section-button:active {
+  transform: scale(.96);
+  box-shadow: 0 3px 10px rgba(25,55,95,.12);
+}
+@media (max-width:480px) {
+  .section-button { min-height: 137px; padding: 11px 5px 8px; border-radius: 21px; gap: 7px; }
+  .section-button .symbol { width: 70px; height: 70px; min-height: 70px; flex-basis: 70px; border-radius: 21px; font-size: 41px; }
+  .section-button .section-title { min-height: 34px; font-size: 12px; }
+  .section-button .arrow { top: 6px; right: 6px; width: 20px; height: 20px; }
+}
+@media (max-width:350px) {
+  .section-button { min-height: 125px; }
+  .section-button .symbol { width: 62px; height: 62px; min-height: 62px; flex-basis: 62px; font-size: 36px; }
+}
