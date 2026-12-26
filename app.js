@@ -1377,8 +1377,68 @@ function startRefresh() {
   }, 5000);
 }
 
+
+/* تثبيت تطبيق المتجر وتطبيق الإدارة */
+let deferredInstallPrompt = null;
+
+function setupInstallApp() {
+  const isAdminApp = location.pathname.startsWith("/admin/");
+  const button = document.createElement("button");
+  button.id = "installAppButton";
+  button.type = "button";
+  button.textContent = isAdminApp ? "تثبيت تطبيق الإدارة" : "تثبيت تطبيق العباسي ماركت";
+  button.setAttribute("aria-label", button.textContent);
+  button.style.cssText = [
+    "position:fixed","z-index:100000","bottom:calc(14px + env(safe-area-inset-bottom))",
+    "left:14px","right:14px","width:calc(100% - 28px)","max-width:520px",
+    "margin:auto","min-height:54px","padding:12px 18px","border:0",
+    "border-radius:14px","background:#0755b5","color:#fff",
+    "font-size:16px","font-weight:900","box-shadow:0 8px 24px #073b7b38",
+    "cursor:pointer","font-family:inherit"
+  ].join(";");
+  document.body.append(button);
+  document.body.style.paddingBottom = "82px";
+
+  const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (standalone) button.hidden = true;
+
+  button.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice?.outcome === "accepted") {
+        button.hidden = true;
+        showToast("جاري تثبيت التطبيق");
+      }
+      return;
+    }
+    showToast("لتثبيت التطبيق: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»");
+  });
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    button.textContent = isAdminApp ? "اضغط هنا لتثبيت تطبيق الإدارة" : "اضغط هنا لتثبيت العباسي ماركت";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    button.hidden = true;
+    showToast("تم تثبيت التطبيق بنجاح");
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   setupEvents();
+  setupInstallApp();
   await loadState();
+  if (location.pathname.startsWith("/admin/")) openDialog("loginDialog");
   startRefresh();
 });
