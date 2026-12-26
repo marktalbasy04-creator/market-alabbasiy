@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#0755b5"/>
+<path d="M112 155h42l38 194a30 30 0 0 0 29 24h150a30 30 0 0 0 29-23l32-130H180" fill="none" stroke="#fff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="239" cy="420" r="23" fill="#fff"/><circle cx="369" cy="420" r="23" fill="#fff"/>
+<path d="M210 155c0-36 20-62 46-62s46 26 46 62" fill="none" stroke="#ffcf4a" stroke-width="24" stroke-linecap="round"/>
+<text x="256" y="286" font-family="Arial,sans-serif" font-size="92" font-weight="900" text-anchor="middle" fill="#fff">م</text>
+</svg>
