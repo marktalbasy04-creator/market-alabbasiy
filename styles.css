@@ -1143,3 +1143,82 @@ body {
   }
   .sections > div .section-button--instapay .section-title { font-size:14px !important; }
 }
+
+
+/* Vodafone Cash launcher: logo and name only, matching the supplied reference */
+.sections > div .section-button--vodafone {
+  width:100% !important;
+  min-height:0 !important;
+  height:auto !important;
+  padding:4px 0 8px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:9px !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+.sections > div .section-button--vodafone:active,
+.sections > div .section-button--vodafone[aria-expanded="true"] {
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:scale(.97) !important;
+}
+.sections > div .section-button--vodafone .symbol {
+  width:94px !important;
+  height:94px !important;
+  min-height:94px !important;
+  flex:0 0 94px !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:#ed1c24 !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+.sections > div .section-button--vodafone .vodafone-app-icon {
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:#ed1c24;
+}
+.sections > div .section-button--vodafone .vodafone-app-icon svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.sections > div .section-button--vodafone .section-title {
+  width:auto !important;
+  min-height:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:#ed1c24 !important;
+  font-family:Arial,Tahoma,sans-serif !important;
+  font-size:16px !important;
+  font-weight:900 !important;
+  line-height:1.3 !important;
+  box-shadow:none !important;
+}
+.sections > div .section-button--vodafone .arrow { display:none !important; }
+@media(max-width:480px) {
+  .sections > div .section-button--vodafone .symbol {
+    width:82px !important;
+    height:82px !important;
+    min-height:82px !important;
+    flex-basis:82px !important;
+  }
+  .sections > div .section-button--vodafone .section-title { font-size:14px !important; }
+}
