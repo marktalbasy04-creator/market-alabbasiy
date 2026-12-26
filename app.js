@@ -162,6 +162,14 @@ function normalizeState(state) {
   return result;
 }
 
+/* أيقونات موحدة لأزرار الاتصال وواتساب في كل أقسام الموقع */
+function contactActionMarkup(type, label) {
+  const icon = type === "whatsapp"
+    ? '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.2 13.2 0 1 0 16 2.7Zm0 23.9c-2 0-4-.5-5.7-1.6l-.4-.2-4 1.1 1.1-3.9-.3-.4A10.4 10.4 0 1 1 16 26.6Zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-2.5-1.5 9.3 9.3 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.7 5.8 5.1c.8.3 1.4.5 1.9.6.8.2 1.5.2 2 .1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.3-.2-.6-.4Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2c1.1.4 2.3.6 3.5.6a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10 21 3 14 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.6 3.5a1 1 0 0 1-.2 1l-2.3 2.3Z"/></svg>';
+  return `${icon}<span>${label}</span>`;
+}
+
 /* صفحة القسم بكامل الشاشة */
 
 function addSectionPageStyles() {
@@ -247,6 +255,13 @@ function closeSectionPage() {
   document.body.style.overflow = "";
 }
 
+function contactActionMarkup(type, label) {
+  const icon = type === "whatsapp"
+    ? '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.2 13.2 0 1 0 16 2.7Zm0 23.9c-2 0-4-.5-5.7-1.6l-.4-.2-4 1.1 1.1-3.9-.3-.4A10.4 10.4 0 1 1 16 26.6Zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-2.5-1.5 9.3 9.3 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.7 5.8 5.1c.8.3 1.4.5 1.9.6.8.2 1.5.2 2 .1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.3-.2-.6-.4Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2c1.1.4 2.3.6 3.5.6a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10 21 3 14 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.6 3.5a1 1 0 0 1-.2 1l-2.3 2.3Z"/></svg>';
+  return `${icon}<span>${label}</span>`;
+}
+
 /* قسم الدليفري */
 
 function renderDelivery(host) {
@@ -285,20 +300,20 @@ function renderDelivery(host) {
     whatsapp.href = `https://wa.me/20${phone.slice(1)}`;
     whatsapp.target = "_blank";
     whatsapp.rel = "noopener noreferrer";
-    whatsapp.textContent = "واتساب";
+    whatsapp.innerHTML = contactActionMarkup("whatsapp", "واتساب");
     whatsapp.style.cssText = `
       display:flex;align-items:center;justify-content:center;
       min-height:54px;border-radius:14px;background:#159b55;
-      color:#fff;font-size:16px;font-weight:800;text-decoration:none;
+      color:#fff;font-size:16px;font-weight:800;text-decoration:none;gap:9px;
     `;
 
     const call = document.createElement("a");
     call.href = `tel:${phone}`;
-    call.textContent = "اتصال هاتفي";
+    call.innerHTML = contactActionMarkup("call", "اتصال هاتفي");
     call.style.cssText = `
       display:flex;align-items:center;justify-content:center;
       min-height:54px;border-radius:14px;background:#0756b5;
-      color:#fff;font-size:16px;font-weight:800;text-decoration:none;
+      color:#fff;font-size:16px;font-weight:800;text-decoration:none;gap:9px;
     `;
 
     buttons.append(whatsapp, call);
@@ -341,11 +356,11 @@ function renderOwnerContact(host, section) {
   whatsapp.target = "_blank";
   whatsapp.rel = "noopener noreferrer";
   whatsapp.textContent = "واتساب";
-  whatsapp.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#159b55;color:#fff;text-decoration:none;font-weight:900;font-size:16px;";
+  whatsapp.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#159b55;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
   const call = document.createElement("a");
   call.href = "tel:01014969691";
-  call.textContent = "اتصال";
-  call.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#0756b5;color:#fff;text-decoration:none;font-weight:900;font-size:16px;";
+  call.innerHTML = contactActionMarkup("call", "اتصال");
+  call.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#0756b5;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
   actions.append(whatsapp, call);
   card.append(photo, name, actions);
   host.append(card);
