@@ -1070,3 +1070,76 @@ body {
   .insta-app-logo { width: 82px !important; height: 82px !important; }
   .insta-app-logo svg { width: 74px; height: 56px; }
 }
+
+
+/* InstaPay launcher: show only the app icon and its name, with no outer button card */
+.sections > div .section-button--instapay {
+  width:100% !important;
+  min-height:0 !important;
+  height:auto !important;
+  padding:4px 0 8px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:9px !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+.sections > div .section-button--instapay:active,
+.sections > div .section-button--instapay[aria-expanded="true"] {
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:scale(.97) !important;
+}
+.sections > div .section-button--instapay .symbol {
+  width:94px !important;
+  height:94px !important;
+  min-height:94px !important;
+  flex:0 0 94px !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:23px !important;
+  background:#fff !important;
+  box-shadow:0 3px 9px rgba(25,12,40,.12) !important;
+}
+.sections > div .section-button--instapay .instapay-app-icon {
+  border-radius:23px !important;
+  background:#fff !important;
+}
+.sections > div .section-button--instapay .section-title {
+  width:auto !important;
+  min-height:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:#552078 !important;
+  font-family:Arial,Tahoma,sans-serif !important;
+  font-size:16px !important;
+  font-style:italic !important;
+  font-weight:900 !important;
+  line-height:1.3 !important;
+  box-shadow:none !important;
+}
+.sections > div .section-button--instapay .arrow {
+  display:none !important;
+}
+@media(max-width:480px) {
+  .sections > div .section-button--instapay .symbol {
+    width:82px !important;
+    height:82px !important;
+    min-height:82px !important;
+    flex-basis:82px !important;
+  }
+  .sections > div .section-button--instapay .section-title { font-size:14px !important; }
+}
