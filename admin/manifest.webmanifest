@@ -1,0 +1,21 @@
+{
+  "id": "/admin/",
+  "name": "إدارة ماركت العباسي",
+  "short_name": "إدارة العباسي",
+  "description": "تطبيق إدارة العباسي ماركت",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/admin/?app=1",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0755b5",
+  "icons": [
+    {
+      "src": "/icons/market-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
