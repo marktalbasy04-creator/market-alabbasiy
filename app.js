@@ -1,5 +1,4 @@
-
-      from{opacity:0;transform:translateY(15px)}
+  from{opacity:0;transform:translateY(15px)}
       to{opacity:1;transform:translateY(0)}
     }
     .section-page-header {
