@@ -1264,3 +1264,41 @@ body {
   }
   .sections > div .section-button--delivery .section-title { font-size:14px !important; }
 }
+
+/* ===== اللمسة النهائية لهوية العباسي ماركت ===== */
+:root{--navy:#082d67;--blue:#0862bd;--gold:#f5bd25;--ink:#172b49;--open-shadow:0 16px 38px rgba(13,48,94,.11)}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95% 16%,rgba(34,126,218,.09),transparent 34%),radial-gradient(ellipse at 5% 48%,rgba(255,195,45,.08),transparent 30%),linear-gradient(180deg,#edf4ff 0%,#f8faff 38%,#f2f6fc 100%)}
+.hero{min-height:230px;padding:28px 16px 35px;border-radius:0 0 34px 34px;background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.13),transparent 23%),radial-gradient(ellipse at 85% 100%,rgba(27,139,232,.42),transparent 42%),linear-gradient(130deg,#082b68 0%,#0758ad 54%,#073879 100%);box-shadow:0 12px 30px rgba(5,43,100,.19)}
+.hero::after{height:5px;background:linear-gradient(90deg,#f4bd26 0%,#fff 48%,#f4bd26 100%)}
+.hero-decoration{opacity:.19;filter:grayscale(1) brightness(3);transform:rotate(-12deg)}
+.brand{gap:14px}.brand strong{letter-spacing:-.5px;text-shadow:0 3px 10px rgba(0,0,0,.22)}
+.brand small{color:#ffe08a;font-size:clamp(15px,3.6vw,22px)}
+.logo{border:4px solid #f6c64b;background:linear-gradient(145deg,#fff,#eaf2ff);box-shadow:0 8px 20px rgba(0,17,54,.28)}
+.hint{margin-top:22px;padding:11px 22px;border:1px solid rgba(255,255,255,.9);border-radius:16px;color:#153768;background:linear-gradient(135deg,#fff8dc,#ffdc76);box-shadow:0 7px 18px rgba(0,19,57,.19);font-size:clamp(13px,3vw,16px)}
+.container{max-width:920px;margin:28px auto 42px;padding:0 16px}
+.sections{gap:23px 19px;align-items:start}.sections>div{min-width:0}
+.section-button{min-height:150px;border:1px solid rgba(218,228,242,.95);border-radius:23px;background:linear-gradient(150deg,#fff 0%,#f7faff 100%);box-shadow:0 8px 20px rgba(21,55,99,.085),inset 0 1px 0 #fff;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.section-button:active{transform:scale(.975)}
+.section-button .symbol{filter:drop-shadow(0 4px 5px rgba(20,48,84,.08))}
+.section-button .section-title{font-weight:900;letter-spacing:0}
+.section-button .arrow{opacity:.78;box-shadow:0 2px 6px rgba(15,43,82,.08)}
+.section-button[aria-expanded="true"]{outline:2px solid color-mix(in srgb,var(--app-color,#1760ad),white 45%);outline-offset:3px;box-shadow:0 12px 25px color-mix(in srgb,var(--app-color,#1760ad),transparent 86%)}
+.section-content{margin-top:15px;padding:20px 17px;border:1px solid #e1eaf6;border-radius:20px;background:linear-gradient(155deg,#fff,#f9fbff);box-shadow:0 12px 28px rgba(16,48,88,.09)}
+.section-content::before{right:22px;left:22px;height:4px;background:linear-gradient(90deg,#0758ad,#7ab8ed,#f4c34b)}
+.section-content p{color:#455a76}.subitems{gap:13px}
+.subitem{padding:14px;border:1px solid #e7edf6;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(20,48,84,.045)}
+.action-link,.small-action{min-height:42px;border:1px solid #dce7f5;border-radius:12px;background:linear-gradient(145deg,#f7faff,#eaf2fc);color:#124b8e;box-shadow:0 3px 8px rgba(16,54,100,.05)}
+.custom-line{margin:30px 0 10px;padding:19px 17px;border:1px solid #e5d59a;border-radius:18px;background:linear-gradient(135deg,#fffdf4,#fff4cb);color:#5d4611;box-shadow:0 8px 22px rgba(102,77,12,.07)}
+.dialog{border-radius:22px;box-shadow:0 25px 75px rgba(0,20,55,.28)}
+.dialog::backdrop{background:rgba(5,20,45,.62);backdrop-filter:blur(4px)}
+.dialog-card{gap:14px}.dialog-card h2{color:#0a4d98}
+.primary{background:linear-gradient(135deg,#0868c5,#073d83);box-shadow:0 5px 13px rgba(7,73,145,.18)}
+.secondary{border:1px solid #dce7f5;background:#f1f6fd}
+.admin-section-heading{border-color:#d8e6f8;border-radius:16px;background:linear-gradient(135deg,#f5f9ff,#eaf2ff)}
+.edit-section{border-color:#e0e9f5;border-radius:16px;background:linear-gradient(145deg,#fff,#f9fbff);box-shadow:0 5px 15px rgba(16,48,88,.05)}
+.field input,.dialog-card input,.dialog-card textarea,.pay-row input,.pay-row select,.edit-section input,.edit-section textarea,.admin-card input,.admin-card textarea{border-color:#d4dfed;border-radius:12px}
+.field input:focus,.dialog-card input:focus,.dialog-card textarea:focus,.pay-row input:focus,.pay-row select:focus,.edit-section input:focus,.edit-section textarea:focus,.admin-card input:focus,.admin-card textarea:focus{outline:0;border-color:#3984cf;box-shadow:0 0 0 3px rgba(36,119,199,.12)}
+.toast{border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#092f68;box-shadow:0 10px 28px rgba(0,20,55,.24)}
+@media(max-width:480px){.hero{min-height:205px;padding:23px 10px 29px;border-radius:0 0 27px 27px}.brand{gap:9px}.hint{margin-top:18px;border-radius:13px;padding:10px 14px}.container{margin:23px auto 32px;padding:0 12px}.sections{gap:19px 11px}.section-button{min-height:132px;border-radius:19px}.section-content{margin-top:12px;padding:16px 12px;border-radius:17px}.subitem{border-radius:14px;padding:12px}.custom-line{margin-top:24px;padding:15px 12px;border-radius:16px;font-size:14px}.dialog{width:min(95vw,520px);max-height:92vh}}
+@media(min-width:700px){.container{margin-top:34px}.sections{gap:25px 22px}}
