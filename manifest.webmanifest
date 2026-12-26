@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "العباسي ماركت",
+  "short_name": "العباسي",
+  "description": "تطبيق العباسي ماركت",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0755b5",
+  "icons": [
+    {
+      "src": "/icons/market-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
