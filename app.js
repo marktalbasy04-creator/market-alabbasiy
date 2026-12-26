@@ -449,6 +449,7 @@ function render() {
     if (section.type === "instapay") btn.classList.add("section-button--instapay");
     if (section.type === "vodafone") btn.classList.add("section-button--vodafone");
     if (section.type === "delivery") btn.classList.add("section-button--delivery");
+    if (index === 3 || section.title === "الموقع") btn.classList.add("section-button--site");
     btn.style.setProperty("--button-color", siteState.color || "#174c91");
     btn.setAttribute("aria-expanded", "false");
     btn.innerHTML =
@@ -465,6 +466,9 @@ function render() {
     } else if (section.type === "delivery") {
       symbol.innerHTML = '<span class="delivery-app-icon" aria-label="Delivery"><svg viewBox="0 0 180 130" role="img" aria-hidden="true"><g fill="#ff9d00"><path d="M5 43h42q8 0 8 7t-8 7H5q-8 0-8-7t8-7zm-2 25h54q8 0 8 7t-8 7H3q-8 0-8-7t8-7z" opacity=".95"/></g><path d="M54 24h45q10 0 14 8l13 24-11 26H42l-7-35q-2-23 19-23z" fill="#ff9800"/><path d="M54 37h48l11 21H48z" fill="#ffb21c"/><path d="M57 44h9v7h-9zm14 0h9v7h-9zm14 0h9v7h-9zM54 55h9v7h-9zm14 0h9v7h-9zm14 0h9v7h-9z" fill="#fff"/><path d="M47 78h69" stroke="#b93613" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="88" r="10" fill="#10224f"/><circle cx="107" cy="88" r="10" fill="#10224f"/><circle cx="57" cy="88" r="4" fill="#fff"/><circle cx="107" cy="88" r="4" fill="#fff"/><path d="M77 32q8-19 27-16l12 4-5 10-13-2-8 12" fill="#ff1d25"/><circle cx="91" cy="17" r="11" fill="#ff1d25"/><path d="M83 17h17" stroke="#10224f" stroke-width="5"/><path d="M99 44l18 12 14 2-5 8-19-3-16-11z" fill="#ffb27a"/><path d="M118 56l19-2 10 7-5 8-23-2z" fill="#ed1c24"/><path d="M126 68l-9 14-8-3 7-17" fill="#10224f"/><path d="M41 92h92" stroke="#10224f" stroke-width="4" stroke-linecap="round"/></svg></span>';
       sectionTitle.textContent = "دليفري العباسي";
+    } else if (index === 3 || section.title === "الموقع") {
+      symbol.innerHTML = '<span class="site-app-icon" aria-label="الموقع"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><path d="M50 7C29 7 13 23 13 44c0 27 37 50 37 50s37-23 37-50C87 23 71 7 50 7z" fill="#ed1c24"/><circle cx="50" cy="43" r="20" fill="#fff"/><circle cx="50" cy="43" r="9" fill="#ed1c24"/></svg></span>';
+      sectionTitle.textContent = "الموقع";
     } else {
       symbol.textContent = section.icon || "●";
       sectionTitle.textContent = section.title || "قسم";
