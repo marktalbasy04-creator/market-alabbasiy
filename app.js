@@ -1434,10 +1434,10 @@ async function logout() {
 }
 
 function setupEvents() {
-  // صفحة العملاء: الشعار لا يفتح لوحة الإدارة نهائياً.
-  // صفحة /admin فقط هي التي تسمح ببدء تسجيل دخول المدير.
+  // صفحة العملاء لا تحتوي على مدخل لوحة التحكم.
+  // في صفحة الإدارة يظهر زر مستقل أسفل أقسام الصفحة لبدء تسجيل الدخول عند الضغط فقط.
   if (location.pathname.startsWith("/admin/")) {
-    $("brandButton")?.addEventListener("click", () => {
+    $("adminAccessButton")?.addEventListener("click", () => {
       if (isAdmin) {
         renderEditors();
         openDialog("adminDialog");
@@ -1576,6 +1576,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupSectionPageHistory();
   setupInstallButton();
   await loadState();
-  if (location.pathname.startsWith("/admin/")) openDialog("loginDialog");
+  // لا نعرض طلب كلمة المرور تلقائياً؛ المستخدم يضغط زر لوحة التحكم أولاً.
   startRefresh();
 });
