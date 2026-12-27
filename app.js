@@ -232,6 +232,21 @@ function addSectionPageStyles() {
       padding:25px 15px;border:1px dashed #cbd7e8;border-radius:16px;
       background:#fff;color:#64748b;text-align:center;line-height:1.8;
     }
+    .section-page-footer {
+      display:grid;gap:10px;max-width:850px;margin:0 auto;
+      padding:0 16px calc(24px + env(safe-area-inset-bottom));
+    }
+    .section-page-footer button {
+      width:100%;min-height:50px;border:0;border-radius:14px;
+      font:800 16px inherit;cursor:pointer;
+    }
+    .section-page-footer .section-page-previous {
+      background:#e7edf6;color:#173b76;border:1px solid #d7e1ef;
+    }
+    .section-page-footer .section-page-admin {
+      background:linear-gradient(135deg,#6541a5,#8057c8);color:#fff;
+      box-shadow:0 5px 16px #6541a533;
+    }
     @media(max-width:560px) {
       .section-page-header{min-height:68px;padding:10px 13px}
       .section-page-heading h2{font-size:17px}
@@ -453,6 +468,28 @@ function openSectionPage(index) {
     body.append(empty);
   } else {
     body.append(content);
+  }
+
+  if (isOwnerSection) {
+    const footer = document.createElement("div");
+    footer.className = "section-page-footer";
+
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.className = "section-page-previous";
+    previousButton.textContent = "السابق";
+    previousButton.addEventListener("click", closeSectionPage);
+
+    const adminButton = document.createElement("button");
+    adminButton.type = "button";
+    adminButton.className = "section-page-admin";
+    adminButton.textContent = "⚙️ لوحة التحكم";
+    adminButton.addEventListener("click", () => {
+      location.href = "/admin/";
+    });
+
+    footer.append(previousButton, adminButton);
+    body.append(footer);
   }
 
   overlay.append(header, body);
