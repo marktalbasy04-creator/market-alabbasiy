@@ -534,7 +534,10 @@ function render() {
 
     const symbol = btn.querySelector(".symbol");
     const sectionTitle = btn.querySelector(".section-title");
-    if (section.type === "instapay") {
+    if (index === 0 || /عروض/.test(section.title || "")) {
+      symbol.innerHTML = '<span class="offers-app-icon" aria-label="العروض"><svg viewBox="0 0 120 110" role="img" aria-hidden="true"><defs><linearGradient id="offersGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".42" stop-color="#f8bd22"/><stop offset="1" stop-color="#b87500"/></linearGradient><linearGradient id="offersRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5555"/><stop offset="1" stop-color="#c90019"/></linearGradient></defs><path d="M12 18h12l9 48h48l13-35H34" fill="none" stroke="url(#offersGold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 43h48l-7 17H43z" fill="#f8bd22" opacity=".3"/><circle cx="43" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><circle cx="77" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><path d="M78 8h26v34H78z" rx="5" fill="url(#offersRed)" stroke="#a90016" stroke-width="2" transform="rotate(12 91 25)"/><text x="91" y="32" text-anchor="middle" font-size="25" font-weight="900" fill="#fff2a1">%</text><path d="M21 7l4 8m-13 4 9 2m88 17 7 4m-8-16 8-3" stroke="#e51b2a" stroke-width="4" stroke-linecap="round"/></svg></span>';
+      sectionTitle.textContent = section.title || "العروض";
+    } else if (section.type === "instapay") {
       symbol.innerHTML = '<span class="instapay-app-icon" aria-label="InstaPay"><svg viewBox="0 0 140 74" role="img" aria-hidden="true"><path fill="#552078" d="M12 8h15l-5 20H7zM4 37h15L9 68H-6z" transform="translate(8 0)"/><path fill="#ec796c" d="M43 7h16l23 30-25 31H39l25-31z"/><path fill="#f26a00" d="M70 7h16l23 30-25 31H66l25-31z"/><path fill="#76509a" d="M111 8h17c17 0 24 9 24 21 0 13-9 21-24 21h-19l-7 19H85l11-31h31c7 0 10-3 10-8s-3-8-10-8H96z" transform="translate(-20 0)"/></svg></span>';
       sectionTitle.textContent = "InstaPay";
     } else if (section.type === "vodafone") {
