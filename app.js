@@ -501,13 +501,14 @@ function render() {
   const logo = $("logoMark");
   if (logo) {
     logo.innerHTML = "";
-    if (OWNER_KHALED_PHOTO) {
+    const logoValue = String(siteState.logo || "").trim();
+    if (/^https?:\/\//i.test(logoValue) || /^data:image\//i.test(logoValue)) {
       const img = document.createElement("img");
-      img.src = OWNER_KHALED_PHOTO;
-      img.alt = "الحاج خالد العباسي";
+      img.src = logoValue;
+      img.alt = "شعار العباسي ماركت";
       logo.append(img);
     } else {
-      logo.textContent = siteState.logo || "م";
+      logo.textContent = logoValue || "م";
     }
   }
 
@@ -994,6 +995,17 @@ function moveSection(index, direction) {
 function renderEditors() {
   $("editName").value = siteState.name || "";
   $("editLogo").value = siteState.logo || "";
+  const logoPreview = $("storeLogoPreview");
+  if (logoPreview) {
+    const currentLogo = String(siteState.logo || "").trim();
+    if (/^https?:\/\//i.test(currentLogo) || /^data:image\//i.test(currentLogo)) {
+      logoPreview.src = currentLogo;
+      logoPreview.hidden = false;
+    } else {
+      logoPreview.removeAttribute("src");
+      logoPreview.hidden = true;
+    }
+  }
   $("editSubtitle").value = siteState.subtitle || "";
   $("editColor").value = siteState.color || "#174c91";
 
@@ -1008,6 +1020,54 @@ function renderEditors() {
   $("editInstapay").value = (siteState.instapay || [])
     .map(a => `${a.name} | ${a.ipa} | ${a.url || ""}`)
     .join("\n");
+
+  const logoFileInput = $("editLogoFile");
+  const logoUploadButton = $("uploadStoreLogo");
+  if (logoUploadButton && !logoUploadButton.dataset.bound) {
+    logoUploadButton.dataset.bound = "1";
+    logoUploadButton.addEventListener("click", async () => {
+      const file = logoFileInput?.files?.[0];
+      if (!file) {
+        showToast("اختر صورة الشعار أولاً");
+        return;
+      }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showToast("اختر صورة JPG أو PNG أو WEBP فقط");
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast("حجم الصورة أكبر من 4 ميجابايت");
+        return;
+      }
+      logoUploadButton.disabled = true;
+      logoUploadButton.textContent = "جارٍ رفع الشعار...";
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
+          reader.readAsDataURL(file);
+        });
+        const result = await api("/api/admin/upload", {
+          method: "POST",
+          body: JSON.stringify({ image })
+        });
+        if (!result.url) throw new Error("لم يرجع الخادم رابط الصورة");
+        $("editLogo").value = result.url;
+        if (logoPreview) {
+          logoPreview.src = result.url;
+          logoPreview.hidden = false;
+        }
+        logoFileInput.value = "";
+        showToast("تم رفع الشعار. اضغط حفظ التعديلات لتفعيله");
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        logoUploadButton.disabled = false;
+        logoUploadButton.textContent = "رفع صورة الشعار";
+      }
+    });
+  }
 
   const editors = $("buttonEditors");
   editors.innerHTML = "";
