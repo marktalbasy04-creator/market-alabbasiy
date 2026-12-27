@@ -1427,20 +1427,16 @@ async function logout() {
 }
 
 function setupEvents() {
-  // صفحة العملاء لا تحتوي على مدخل لوحة التحكم.
-  // في صفحة الإدارة يظهر زر مستقل أسفل أقسام الصفحة لبدء تسجيل الدخول عند الضغط فقط.
-  if (location.pathname.startsWith("/admin/")) {
-    // زر الدخول في صفحة الإدارة القديمة، مع دعم الزر الجديد إن وُجد.
-    const adminEntryButton = $("adminAccessButton") || $("brandButton");
-    adminEntryButton?.addEventListener("click", () => {
-      if (isAdmin) {
-        renderEditors();
-        openDialog("adminDialog");
-      } else {
-        if ($("loginError")) $("loginError").textContent = "";
-        openDialog("loginDialog");
-      }
-    });
+  // لا نعرض أي زر لوحة تحكم في صفحة العملاء أو صفحة الحاج خالد.
+  // دخول الإدارة متاح من الرابط المستقل /admin/?panel=1 فقط.
+  if (location.pathname.startsWith("/admin/") && new URLSearchParams(location.search).get("panel") === "1") {
+    if (isAdmin) {
+      renderEditors();
+      openDialog("adminDialog");
+    } else {
+      if ($("loginError")) $("loginError").textContent = "";
+      openDialog("loginDialog");
+    }
   }
 
   $("loginForm")?.addEventListener("submit", login);
