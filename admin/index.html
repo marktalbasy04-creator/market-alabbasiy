@@ -1,92 +1,102 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0755b5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="العباسي ماركت">
+  <meta name="apple-mobile-web-app-title" content="إدارة العباسي">
   <link rel="manifest" href="/admin/manifest.webmanifest">
-  <title>إدارة ماركت العباسي</title>
   <link rel="stylesheet" href="/styles.css">
+  <title>إدارة العباسي ماركت</title>
+  <style>
+    body{min-height:100vh;background:#f2f6fc}
+    .admin-home{max-width:760px;margin:28px auto;padding:0 16px 40px}
+    .admin-welcome{background:linear-gradient(135deg,#06377f,#0870ce);color:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 12px 30px #073b7b20}
+    .admin-welcome h1{margin:0 0 10px;font-size:25px;color:#fff}
+    .admin-welcome p{margin:0;color:#e4efff;line-height:1.9}
+    .admin-open{display:block;width:100%;margin-top:18px;min-height:54px;border:0;border-radius:14px;background:#fff;color:#0755b5;font:800 17px inherit;cursor:pointer}
+    .admin-hint{margin:15px 4px;color:#60718a;line-height:1.9;font-size:14px}
+    .admin-brand{cursor:pointer}
+    .admin-dialog{width:min(900px,100%);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#f3f6fb;overflow:auto}
+    .admin-dialog::backdrop{background:#061a36}
+    .admin-dialog .admin-card{width:min(850px,100%);min-height:100%;box-sizing:border-box;margin:0 auto;padding:25px 18px 45px;border:0;border-radius:0;box-shadow:none;background:#f3f6fb}
+    .admin-dialog .admin-card h2{margin:8px 0 5px;color:#073b7b;font-size:25px}
+    .admin-dialog .admin-card h3{margin:25px 0 12px;padding-bottom:9px;border-bottom:1px solid #dce5f0;color:#123d70}
+    .admin-dialog .close{position:sticky;top:8px;float:left;z-index:2}
+    .admin-dialog .field{margin:12px 0}
+    .admin-dialog input,.admin-dialog textarea,.admin-dialog select{box-sizing:border-box;max-width:100%}
+    .admin-dialog .actions{display:grid;gap:10px;margin-top:25px}
+    .admin-dialog .actions button{min-height:48px}
+    .login-dialog{width:min(420px,calc(100% - 28px));border:0;border-radius:22px;padding:0;box-shadow:0 20px 70px #061a3650}
+    .login-dialog::backdrop{background:#061a36c9}
+    .login-dialog .dialog-card{padding:28px 22px}
+    .login-dialog h2{color:#073b7b}
+    .admin-runtime-hidden{display:none!important}
+    @media(min-width:650px){.admin-dialog .admin-card{padding:30px 32px 50px}.admin-dialog .actions{grid-template-columns:2fr 1fr 1fr}}
+  </style>
 </head>
 <body>
-
   <header class="hero">
-    <div class="hero-decoration" aria-hidden="true">🛒</div>
-
-    <button class="brand" id="brandButton" aria-label="فتح لوحة التحكم">
+    <div class="hero-decoration" aria-hidden="true">⚙️</div>
+    <button class="brand admin-brand" id="brandButton" aria-label="فتح إدارة المحل">
       <span class="logo" id="logoMark">م</span>
       <span class="brand-text">
-        <strong id="storeName">العباسي ماركت</strong>
-        <small id="storeSubtitle">أهلاً وسهلاً بكم</small>
+        <strong id="storeName">إدارة العباسي ماركت</strong>
+        <small id="storeSubtitle">لوحة إدارة خاصة بصاحب المحل</small>
       </span>
     </button>
-
-    <p class="hint">معنا كل احتياجاتك بأفضل الأسعار</p>
+    <p class="hint">إدارة العروض والأقسام وبيانات المتجر</p>
   </header>
 
-  <main class="container">
-    <section id="sections" class="sections" aria-label="أقسام المحل"></section>
-    <div id="customLine" class="custom-line" hidden></div>
+  <main class="admin-home">
+    <section class="admin-welcome">
+      <h1>لوحة إدارة العباسي</h1>
+      <p>من هنا تقدر تتحكم في بيانات المحل والأقسام والعروض ووسائل الدفع. أي تعديل تحفظه يظهر في صفحة العملاء تلقائياً.</p>
+      <button class="admin-open" type="button" onclick="document.getElementById('brandButton').click()">🔐 فتح لوحة التحكم</button>
+    </section>
+    <p class="admin-hint">هذه صفحة الإدارة المنفصلة. سجّل الدخول بالرقم السري الحالي لعرض أدوات التحكم.</p>
   </main>
 
+  <!-- عناصر داخلية يحتاجها ملف التطبيق المشترك، ولا تظهر كواجهة تسوق للعملاء -->
+  <div class="admin-runtime-hidden" aria-hidden="true">
+    <span id="logoMarkRuntime"></span>
+    <section id="sections" class="sections"></section>
+    <div id="customLine" class="custom-line"></div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <dialog id="loginDialog" class="dialog">
+  <dialog id="loginDialog" class="dialog login-dialog">
     <form id="loginForm" class="dialog-card">
-      <button type="button" class="close" data-close="loginDialog" aria-label="إغلاق">×</button>
-      <h2>لوحة التحكم</h2>
-      <p>أدخل الرقم السري للمتابعة</p>
+      <h2>تسجيل دخول الإدارة</h2>
+      <p>أدخل الرقم السري الحالي للمتابعة</p>
       <input id="loginPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري" required>
-      <button class="primary" type="submit">دخول</button>
+      <button class="primary" type="submit">دخول إلى لوحة التحكم</button>
       <p id="loginError" class="error"></p>
     </form>
   </dialog>
 
   <dialog id="adminDialog" class="dialog admin-dialog">
     <form id="adminForm" class="dialog-card admin-card">
-      <button type="button" class="close" data-close="adminDialog" aria-label="إغلاق">×</button>
-
+      <button type="button" class="close" data-close="adminDialog" aria-label="إغلاق" onclick="document.getElementById('adminDialog').close()">×</button>
       <h2>إدارة المحل</h2>
       <p class="muted">التعديلات المحفوظة تظهر للعملاء تلقائياً خلال ثوانٍ.</p>
 
       <h3>بيانات المحل</h3>
-
-      <div class="field">
-        <label>اسم المحل</label>
-        <input id="editName" maxlength="80">
-      </div>
-
-      <div class="field">
-        <label>الشعار أو رابط صورة الشعار</label>
-        <input id="editLogo" maxlength="500" placeholder="مثال: م أو https://...">
-      </div>
-
-      <div class="field">
-        <label>وصف قصير أسفل الاسم</label>
-        <input id="editSubtitle" maxlength="120">
-      </div>
-
-      <div class="field">
-        <label>لون الأزرار</label>
-        <input id="editColor" type="color" value="#174c91">
-      </div>
+      <div class="field"><label>اسم المحل</label><input id="editName" maxlength="80"></div>
+      <div class="field"><label>الشعار أو رابط صورة الشعار</label><input id="editLogo" maxlength="500" placeholder="مثال: م أو https://..."></div>
+      <div class="field"><label>وصف قصير أسفل الاسم</label><input id="editSubtitle" maxlength="120"></div>
+      <div class="field"><label>لون الأزرار</label><input id="editColor" type="color" value="#174c91"></div>
 
       <div class="admin-section-heading">
         <h3>إدارة الأقسام</h3>
         <p class="muted">أضف أقساماً جديدة، واحذف أو عدّل الأقسام الموجودة، وغيّر ترتيب ظهورها للزوار.</p>
       </div>
-
       <div id="buttonEditors" class="button-editors"></div>
 
       <h3>الكتابة أسفل الأزرار</h3>
-      <div class="field">
-        <label>اكتب النص الذي تريد ظهوره للزوار</label>
-        <textarea id="editCustomLine" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
-      </div>
+      <div class="field"><label>اكتب النص الذي تريد ظهوره للزوار</label><textarea id="editCustomLine" rows="4" placeholder="اكتب رسالتك هنا..."></textarea></div>
 
       <h3>بيانات فودافون كاش</h3>
       <p class="muted">اكتب كل محفظة في سطر: الاسم | الرقم. يمكنك حذف السطر لحذف المحفظة.</p>
@@ -104,7 +114,6 @@
         <button class="secondary" type="button" id="changePasswordButton">تغيير الرقم السري فقط</button>
         <button class="secondary" type="button" id="logoutButton">تسجيل الخروج</button>
       </div>
-
       <p id="adminMessage" class="muted"></p>
     </form>
   </dialog>
