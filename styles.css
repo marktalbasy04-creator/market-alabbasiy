@@ -1469,3 +1469,10 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95%
     font-size:14px !important;
   }
 }
+
+
+/* عروض العباسي: عربة تسوق ذهبية مع علامة تخفيض حمراء */
+.sections > div .section-button--offers .symbol{display:grid!important;place-items:center!important}
+.sections > div .section-button--offers .offers-app-icon,
+.sections > div .section-button--offers .offers-app-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.sections > div .section-button--offers .section-title{color:#b87908!important;text-shadow:0 1px 0 #fff1b8!important}
