@@ -837,17 +837,6 @@ function renderInstapay(host) {
   copyAccount.style.marginTop = "12px";
   accountPanel.append(accountCaption, accountValue, copyAccount);
   body.append(accountPanel);
-  const amountLabel = document.createElement("label");
-  amountLabel.className = "insta-field-label";
-  amountLabel.textContent = "المبلغ بالجنيه المصري";
-  const amount = document.createElement("input");
-  amount.className = "insta-input";
-  amount.type = "number";
-  amount.min = "1";
-  amount.step = "0.01";
-  amount.inputMode = "decimal";
-  amount.placeholder = "اكتب المبلغ";
-  body.append(amountLabel, amount);
   const copyDetails = document.createElement("button");
   copyDetails.type = "button";
   copyDetails.className = "insta-copy-btn";
@@ -905,7 +894,7 @@ function renderInstapay(host) {
   copyAccount.addEventListener("click", () => copyText(selected()?.ipa || "", "تم نسخ عنوان إنستا باي"));
   copyDetails.addEventListener("click", () => {
     const account = selected();
-    const details = "إنستا باي\nالمستفيد: " + (account?.name || "") + "\nعنوان الدفع: " + (account?.ipa || "") + "\nالمبلغ: " + (amount.value || "غير محدد") + " جنيه";
+    const details = "إنستا باي\nالمستفيد: " + (account?.name || "") + "\nعنوان الدفع: " + (account?.ipa || "");
     copyText(details, "تم نسخ بيانات التحويل");
   });
   select.addEventListener("change", updateAccount);
