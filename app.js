@@ -242,9 +242,27 @@ function addSectionPageStyles() {
   document.head.append(style);
 }
 
-function closeSectionPage() {
+let sectionPageHistoryActive = false;
+
+function closeSectionPage(fromPopState = false) {
+  // عند استخدام زر الرجوع داخل الهاتف، ارجع خطوة في سجل المتصفح أولاً.
+  if (!fromPopState && sectionPageHistoryActive) {
+    history.back();
+    return;
+  }
+
+  sectionPageHistoryActive = false;
   document.getElementById("sectionPageOverlay")?.remove();
   document.body.style.overflow = "";
+}
+
+function setupSectionPageHistory() {
+  window.addEventListener("popstate", () => {
+    // خطوة الرجوع التي أضفناها عند فتح القسم تعيد المستخدم للصفحة الرئيسية.
+    if (sectionPageHistoryActive) {
+      closeSectionPage(true);
+    }
+  });
 }
 
 function contactActionMarkup(type, label) {
@@ -363,7 +381,8 @@ function renderOwnerContact(host, section) {
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
-  closeSectionPage();
+  // أغلق أي قسم سابق دون التأثير على سجل الرجوع.
+  closeSectionPage(true);
   addSectionPageStyles();
 
   const section = siteState.sections[index];
@@ -439,6 +458,14 @@ function openSectionPage(index) {
   overlay.append(header, body);
   document.body.append(overlay);
   document.body.style.overflow = "hidden";
+
+  // أضف خطوة في سجل المتصفح حتى يعمل زر الرجوع في Android وChrome.
+  history.pushState(
+    { ...(history.state || {}), abbasiySectionPage: true },
+    "",
+    location.href
+  );
+  sectionPageHistoryActive = true;
 
   overlay.addEventListener("click", event => {
     if (event.target === overlay) closeSectionPage();
@@ -1465,6 +1492,7 @@ function setupInstallButton() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupEvents();
+  setupSectionPageHistory();
   setupInstallButton();
   await loadState();
   if (location.pathname.startsWith("/admin/")) openDialog("loginDialog");
