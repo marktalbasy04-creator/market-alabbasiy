@@ -522,6 +522,7 @@ function render() {
 
     btn.type = "button";
     btn.className = "section-button";
+    if (index === 0 || /عروض/.test(section.title || "")) btn.classList.add("section-button--offers");
     if (section.type === "instapay") btn.classList.add("section-button--instapay");
     if (section.type === "vodafone") btn.classList.add("section-button--vodafone");
     if (section.type === "delivery") btn.classList.add("section-button--delivery");
