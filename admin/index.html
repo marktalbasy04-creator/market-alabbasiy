@@ -85,7 +85,16 @@
 
       <h3>بيانات المحل</h3>
       <div class="field"><label>اسم المحل</label><input id="editName" maxlength="80"></div>
-      <div class="field"><label>الشعار أو رابط صورة الشعار</label><input id="editLogo" maxlength="500" placeholder="مثال: م أو https://..."></div>
+      <div class="field">
+        <label for="editLogo">الشعار أو رابط صورة الشعار</label>
+        <input id="editLogo" maxlength="500" placeholder="ارفع صورة من الموبايل أو ضع رابط الصورة">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+          <input id="editLogoFile" type="file" accept="image/jpeg,image/png,image/webp" style="max-width:100%">
+          <button id="uploadStoreLogo" class="small-action" type="button">رفع صورة الشعار</button>
+        </div>
+        <img id="storeLogoPreview" alt="معاينة شعار المحل" hidden style="width:112px;height:112px;object-fit:contain;border-radius:16px;background:#fff;border:1px solid #dce5f0;padding:6px;margin-top:10px">
+        <p class="muted" style="font-size:12px;margin:7px 0 0">اختر صورة JPG أو PNG أو WEBP بحد أقصى 4 ميجابايت، ثم اضغط حفظ التعديلات.</p>
+      </div>
       <div class="field"><label>وصف قصير أسفل الاسم</label><input id="editSubtitle" maxlength="120"></div>
       <div class="field"><label>لون الأزرار</label><input id="editColor" type="color" value="#174c91"></div>
 
