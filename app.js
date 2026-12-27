@@ -1378,9 +1378,94 @@ function startRefresh() {
 }
 
 
+/* زر تثبيت الموقع */
+let deferredInstallPrompt = null;
+
+function setupInstallButton() {
+  // تسجيل Service Worker ضروري لإتاحة تثبيت الموقع كتطبيق ويب.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    }, { once: true });
+  }
+
+  // زر التثبيت يظهر للزوار فقط، وليس داخل صفحة الإدارة.
+  if (location.pathname.startsWith("/admin/")) return;
+
+  const button = document.createElement("button");
+  button.id = "installPageButton";
+  button.type = "button";
+  button.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1">↓</span><span>تثبيت الصفحة</span>';
+  button.setAttribute("aria-label", "تثبيت الصفحة");
+  button.style.cssText = [
+    "position:fixed",
+    "z-index:99990",
+    "left:50%",
+    "bottom:calc(12px + env(safe-area-inset-bottom))",
+    "transform:translateX(-50%)",
+    "display:flex",
+    "align-items:center",
+    "justify-content:center",
+    "gap:7px",
+    "width:154px",
+    "min-height:42px",
+    "padding:8px 14px",
+    "border:0",
+    "border-radius:12px",
+    "background:#0755b5",
+    "color:#fff",
+    "font-family:inherit",
+    "font-size:14px",
+    "font-weight:800",
+    "box-shadow:0 4px 14px #073b7b35",
+    "cursor:pointer"
+  ].join(";");
+  document.body.append(button);
+
+  const isInstalled = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (isInstalled) button.hidden = true;
+
+  button.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      showToast("التثبيت المباشر غير متاح في هذا المتصفح حاليًا. جرّب فتح الموقع بمتصفح Chrome.");
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        button.hidden = true;
+        showToast("تم طلب تثبيت العباسي ماركت");
+      }
+    } catch {
+      showToast("تعذر فتح نافذة التثبيت. حاول مرة أخرى من Chrome.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (!isInstalled) button.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    button.hidden = true;
+    deferredInstallPrompt = null;
+    showToast("تم تثبيت العباسي ماركت بنجاح");
+  });
+}
+
+
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupEvents();
+  setupInstallButton();
   await loadState();
   if (location.pathname.startsWith("/admin/")) openDialog("loginDialog");
   startRefresh();
