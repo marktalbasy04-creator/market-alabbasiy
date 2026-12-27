@@ -544,9 +544,17 @@ function render() {
     } else if (index === 3 || section.title === "الموقع") {
       symbol.innerHTML = '<span class="site-app-icon" aria-label="الموقع"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><path d="M50 7C29 7 13 23 13 44c0 27 37 50 37 50s37-23 37-50C87 23 71 7 50 7z" fill="#4285F4"/><path d="M50 7C34 7 20 17 15 32l21 9c2-8 8-13 14-13z" fill="#34A853"/><path d="M15 32C8 52 25 77 50 94V68c-10-7-16-16-14-27z" fill="#FBBC04"/><path d="M50 7c16 0 30 10 35 25l-21 9c-2-8-8-13-14-13z" fill="#EA4335"/><circle cx="50" cy="43" r="19" fill="#fff"/><circle cx="50" cy="43" r="9" fill="#4285F4"/></svg></span>';
       sectionTitle.textContent = "الموقع";
+    } else if (index === 1) {
+      btn.classList.add("section-button--owner");
+      const ownerImage = document.createElement("img");
+      ownerImage.src = OWNER_KHALED_PHOTO;
+      ownerImage.alt = "الحاج خالد العباسي";
+      ownerImage.className = "owner-button-photo";
+      symbol.append(ownerImage);
+      sectionTitle.textContent = "الحاج خالد العباسي";
     } else {
       symbol.textContent = section.icon || "●";
-      sectionTitle.textContent = index === 1 ? "الحاج خالد العباسي" : (section.title || "قسم");
+      sectionTitle.textContent = section.title || "قسم";
     }
     btn.addEventListener("click", () => openSectionPage(index));
 
