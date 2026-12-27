@@ -480,15 +480,8 @@ function openSectionPage(index) {
     previousButton.textContent = "السابق";
     previousButton.addEventListener("click", closeSectionPage);
 
-    const adminButton = document.createElement("button");
-    adminButton.type = "button";
-    adminButton.className = "section-page-admin";
-    adminButton.textContent = "⚙️ لوحة التحكم";
-    adminButton.addEventListener("click", () => {
-      location.href = "/admin/";
-    });
-
-    footer.append(previousButton, adminButton);
+    // صفحة العملاء تحتفظ بزر الرجوع فقط؛ إدارة المحل لها صفحة مستقلة على /admin/.
+    footer.append(previousButton);
     body.append(footer);
   }
 
