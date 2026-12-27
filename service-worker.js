@@ -1,4 +1,4 @@
-const CACHE_NAME = "alabbasiy-market-v1";
+const CACHE_NAME = "alabbasiy-market-v2";
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", event => {
     } catch (error) {
       const cached = await cache.match(request);
       if (cached) return cached;
-      if (request.mode === "navigate") {
+      if (request.mode === "navigate" && !url.pathname.startsWith("/admin/")) {
         const home = await cache.match("/");
         if (home) return home;
       }
