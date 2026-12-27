@@ -1488,7 +1488,10 @@ function setupInstallButton() {
   // تسجيل Service Worker ضروري لإتاحة تثبيت الموقع كتطبيق ويب.
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      const isAdminPage = location.pathname.startsWith("/admin/");
+      const workerPath = isAdminPage ? "/admin/service-worker.js" : "/service-worker.js";
+      const workerScope = isAdminPage ? "/admin/" : "/";
+      navigator.serviceWorker.register(workerPath, { scope: workerScope }).catch(() => {});
     }, { once: true });
   }
 
