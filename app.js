@@ -777,27 +777,6 @@ function renderInstapay(host) {
   const style = document.createElement("style");
   style.textContent = ".insta-app-head{padding:20px 18px 25px;background:linear-gradient(145deg,#6f35b5,#4c168e);color:#fff}.insta-brand-row{display:flex;align-items:center;gap:12px}.insta-app-logo{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:#fff;color:#6126a2;font:bold 21px Arial;box-shadow:0 5px 14px #210b4933}.insta-app-name{font-size:19px;font-weight:900}.insta-app-sub{font-size:12px;color:#eee2ff;margin-top:4px}.insta-secure{display:inline-flex;align-items:center;gap:6px;margin-top:17px;padding:6px 10px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff18;font-size:11px}.insta-app-body{padding:17px}.insta-field-label{display:block;margin:13px 0 7px;color:#514365;font-size:13px;font-weight:800}.insta-input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #e3dbea;border-radius:13px;padding:12px;background:#fff;color:#2b1e3c;font-size:15px;font-family:inherit;outline:none}.insta-input:focus{border-color:#743db5;box-shadow:0 0 0 3px #743db51a}.insta-account-panel{padding:14px;border:1px solid #e9e1f1;border-radius:16px;background:#fff;margin-top:14px}.insta-account-caption{color:#8c8199;font-size:11px;margin-bottom:7px}.insta-account-value{color:#492079;font-size:16px;font-weight:900;overflow-wrap:anywhere;text-align:left}.insta-copy-btn{min-height:42px;padding:9px 12px;border:1px solid #e2d5ef;border-radius:12px;background:#fff;color:#642da3;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}.insta-primary-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:53px;box-sizing:border-box;border:0;border-radius:14px;background:linear-gradient(135deg,#743bb8,#4c188c);color:#fff;font-size:15px;font-weight:900;text-decoration:none;margin-top:12px;box-shadow:0 6px 14px #56218b30}.insta-note{color:#887d94;font-size:11px;line-height:1.9;text-align:center;margin:13px 2px 2px}";
   card.append(style);
-  const appHead = document.createElement("div");
-  appHead.className = "insta-app-head";
-  const brandRow = document.createElement("div");
-  brandRow.className = "insta-brand-row";
-  const logo = document.createElement("div");
-  logo.className = "insta-app-logo";
-  logo.innerHTML = '<svg viewBox="0 0 140 74" aria-hidden="true"><path fill="#552078" d="M12 8h15l-5 20H7zM4 37h15L9 68H-6z" transform="translate(8 0)"/><path fill="#ec796c" d="M43 7h16l23 30-25 31H39l25-31z"/><path fill="#f26a00" d="M70 7h16l23 30-25 31H66l25-31z"/><path fill="#76509a" d="M111 8h17c17 0 24 9 24 21 0 13-9 21-24 21h-19l-7 19H85l11-31h31c7 0 10-3 10-8s-3-8-10-8H96z" transform="translate(-20 0)"/></svg>';
-  const brandText = document.createElement("div");
-  const brandName = document.createElement("div");
-  brandName.className = "insta-app-name";
-  brandName.textContent = "InstaPay";
-  const brandSub = document.createElement("div");
-  brandSub.className = "insta-app-sub";
-  brandSub.textContent = "التحويل والدفع الإلكتروني";
-  brandText.append(brandName, brandSub);
-  brandRow.append(logo, brandText);
-  const secure = document.createElement("div");
-  secure.className = "insta-secure";
-  secure.textContent = "✓  دفع إلكتروني آمن";
-  appHead.append(brandRow, secure);
-  card.append(appHead);
   const body = document.createElement("div");
   body.className = "insta-app-body";
   if (!accounts.length) {
