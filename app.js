@@ -1437,7 +1437,9 @@ function setupEvents() {
   // صفحة العملاء لا تحتوي على مدخل لوحة التحكم.
   // في صفحة الإدارة يظهر زر مستقل أسفل أقسام الصفحة لبدء تسجيل الدخول عند الضغط فقط.
   if (location.pathname.startsWith("/admin/")) {
-    $("adminAccessButton")?.addEventListener("click", () => {
+    // زر الدخول في صفحة الإدارة القديمة، مع دعم الزر الجديد إن وُجد.
+    const adminEntryButton = $("adminAccessButton") || $("brandButton");
+    adminEntryButton?.addEventListener("click", () => {
       if (isAdmin) {
         renderEditors();
         openDialog("adminDialog");
