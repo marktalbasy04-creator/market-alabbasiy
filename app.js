@@ -1357,15 +1357,19 @@ async function logout() {
 }
 
 function setupEvents() {
-  $("brandButton")?.addEventListener("click", () => {
-    if (isAdmin) {
-      renderEditors();
-      openDialog("adminDialog");
-    } else {
-      if ($("loginError")) $("loginError").textContent = "";
-      openDialog("loginDialog");
-    }
-  });
+  // صفحة العملاء: الشعار لا يفتح لوحة الإدارة نهائياً.
+  // صفحة /admin فقط هي التي تسمح ببدء تسجيل دخول المدير.
+  if (location.pathname.startsWith("/admin/")) {
+    $("brandButton")?.addEventListener("click", () => {
+      if (isAdmin) {
+        renderEditors();
+        openDialog("adminDialog");
+      } else {
+        if ($("loginError")) $("loginError").textContent = "";
+        openDialog("loginDialog");
+      }
+    });
+  }
 
   $("loginForm")?.addEventListener("submit", login);
 
