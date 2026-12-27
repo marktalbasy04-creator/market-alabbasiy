@@ -1420,14 +1420,14 @@ function setupInstallButton() {
     }, { once: true });
   }
 
-  // زر التثبيت يظهر للزوار فقط، وليس داخل صفحة الإدارة.
-  if (location.pathname.startsWith("/admin/")) return;
-
+  // إظهار زر التثبيت في صفحة العملاء وصفحة الإدارة كلٌّ باسم تطبيقه.
   const button = document.createElement("button");
   button.id = "installPageButton";
   button.type = "button";
-  button.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1">↓</span><span>تثبيت الصفحة</span>';
-  button.setAttribute("aria-label", "تثبيت الصفحة");
+  const isAdminPage = location.pathname.startsWith("/admin/");
+  const installLabel = isAdminPage ? "تثبيت إدارة العباسي" : "تثبيت العباسي ماركت";
+  button.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1">↓</span><span>' + installLabel + '</span>';
+  button.setAttribute("aria-label", installLabel);
   button.style.cssText = [
     "position:fixed",
     "z-index:99990",
@@ -1488,7 +1488,7 @@ function setupInstallButton() {
   window.addEventListener("appinstalled", () => {
     button.hidden = true;
     deferredInstallPrompt = null;
-    showToast("تم تثبيت العباسي ماركت بنجاح");
+    showToast(isAdminPage ? "تم تثبيت إدارة العباسي بنجاح" : "تم تثبيت العباسي ماركت بنجاح");
   });
 }
 
