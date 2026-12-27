@@ -1,0 +1,54 @@
+name: Build Admin APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/admin-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        working-directory: android-admin
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alabbasiy-admin-apk
+          path: android-admin/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: admin-apk-${{ github.run_number }}-${{ github.run_attempt }}
+          name: إدارة العباسي APK - Build ${{ github.run_number }}
+          body: |
+            تطبيق إدارة العباسي المستقل لأجهزة Android.
+            يفتح لوحة الإدارة الرسمية ويستخدم تسجيل الدخول الحالي.
+          files: android-admin/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
