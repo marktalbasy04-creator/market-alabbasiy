@@ -1530,7 +1530,13 @@ function setupInstallButton() {
 
   button.addEventListener("click", async () => {
     if (!deferredInstallPrompt) {
-      showToast("التثبيت المباشر غير متاح في هذا المتصفح حاليًا. جرّب فتح الموقع بمتصفح Chrome.");
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        alert("لتثبيت العباسي ماركت على iPhone أو iPad:\n1- افتح رابط الموقع في متصفح Safari.\n2- اضغط زر مشاركة.\n3- اختر «إضافة إلى الشاشة الرئيسية».\n4- اضغط «إضافة».");
+      } else {
+        alert("لتثبيت العباسي ماركت:\nافتح الموقع في Google Chrome، ثم اضغط قائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      }
       return;
     }
 
