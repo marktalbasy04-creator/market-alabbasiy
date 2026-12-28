@@ -108,13 +108,16 @@ function normalizeState(state) {
 
   result.sections = result.sections
     .filter(section => section && typeof section === "object")
-    .map(section => {
+    .map((section, index) => {
       const sectionTitle = String(section.title || "");
-      const validTypes = ["vodafone", "instapay", "delivery"];
+      const validTypes = ["vodafone", "instapay", "delivery", "contact", "offers", "location", "custom"];
 
       let sectionType = validTypes.includes(section.type)
         ? section.type
         : "";
+
+      // الحفاظ على قسم التواصل القديم وربطه بالمحرر الديناميكي.
+      if (!sectionType && index === 1 && /خالد|الحاج/i.test(sectionTitle)) sectionType = "contact";
 
       // ربط قسم الدليفري القديم تلقائياً بنوع الدليفري.
       if (
@@ -125,6 +128,7 @@ function normalizeState(state) {
       }
 
       return {
+        ...section,
         title: sectionTitle,
         icon: String(section.icon || ""),
         type: sectionType,
@@ -322,7 +326,8 @@ function renderDelivery(host) {
 
   if (/^01\d{9}$/.test(phone)) {
     const whatsapp = document.createElement("a");
-    whatsapp.href = `https://wa.me/20${phone.slice(1)}`;
+    const message = String(siteState?.deliveryMessage || "").trim();
+    whatsapp.href = `https://wa.me/20${phone.slice(1)}${message ? "?text=" + encodeURIComponent(message) : ""}`;
     whatsapp.target = "_blank";
     whatsapp.rel = "noopener noreferrer";
     whatsapp.innerHTML = contactActionMarkup("whatsapp", "واتساب");
@@ -359,41 +364,43 @@ function renderDelivery(host) {
 const OWNER_KHALED_PHOTO = "data:image/webp;base64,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";
 
 function renderOwnerContact(host, section) {
-  const imageItem = (section.items || []).find(item => item && item.image);
   const card = document.createElement("div");
   card.style.cssText = "width:100%;box-sizing:border-box;padding:25px 18px;margin:12px 0;border:1px solid #dce7f5;border-radius:22px;background:linear-gradient(145deg,#fff,#f3f7fd);box-shadow:0 8px 24px #123b7012;text-align:center;direction:rtl;";
   const photo = document.createElement("div");
   photo.style.cssText = "width:138px;height:138px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 4px 18px #123b7030;background:#e8eef8;display:grid;place-items:center;color:#174c91;font-size:48px;font-weight:900;";
-  if (OWNER_KHALED_PHOTO) {
+  const imageUrl = String(section.image || (section.items || []).find(item => item && item.image)?.image || (section.title && /خالد/.test(section.title) ? OWNER_KHALED_PHOTO : "")).trim();
+  if (imageUrl) {
     const img = document.createElement("img");
-    img.src = OWNER_KHALED_PHOTO;
-    img.alt = "الحاج خالد العباسي";
+    img.src = imageUrl; img.alt = section.title || "صورة القسم";
     img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
     photo.append(img);
-  } else {
-    photo.textContent = "خ";
-  }
+  } else photo.textContent = (section.title || "ق").slice(0,1);
   const name = document.createElement("h3");
-  name.textContent = "الحاج خالد العباسي";
+  name.textContent = section.title || "القسم";
   name.style.cssText = "margin:0 0 18px;color:#173b76;font-size:22px;font-weight:900;";
   const actions = document.createElement("div");
   actions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:auto;";
-  const whatsapp = document.createElement("a");
-  whatsapp.href = "https://wa.me/201014969691";
-  whatsapp.target = "_blank";
-  whatsapp.rel = "noopener noreferrer";
-  whatsapp.innerHTML = contactActionMarkup("whatsapp", "واتساب");
-  whatsapp.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#159b55;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
-  const call = document.createElement("a");
-  call.href = "tel:01014969691";
-  call.innerHTML = contactActionMarkup("call", "اتصال");
-  call.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#0756b5;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
-  actions.append(whatsapp, call);
-  card.append(photo, name, actions);
-  host.append(card);
-  return imageItem;
+  const rawWhatsapp = String(section.whatsapp || section.phone || "").trim();
+  let whatsappUrl = "";
+  if (/^https:\/\//i.test(rawWhatsapp)) whatsappUrl = rawWhatsapp;
+  else if (/^01\d{9}$/.test(rawWhatsapp.replace(/\s/g,""))) whatsappUrl = "https://wa.me/20" + rawWhatsapp.replace(/\s/g,"").slice(1);
+  if (whatsappUrl) {
+    const whatsapp = document.createElement("a");
+    whatsapp.href = whatsappUrl; whatsapp.target = "_blank"; whatsapp.rel = "noopener noreferrer";
+    whatsapp.innerHTML = contactActionMarkup("whatsapp", "واتساب");
+    whatsapp.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#159b55;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
+    actions.append(whatsapp);
+  }
+  const phone = String(section.phone || "").replace(/\s/g,"");
+  if (/^01\d{9}$/.test(phone)) {
+    const call = document.createElement("a");
+    call.href = "tel:" + phone;
+    call.innerHTML = contactActionMarkup("call", "اتصال");
+    call.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#0756b5;color:#fff;text-decoration:none;font-weight:900;font-size:16px;gap:9px;";
+    actions.append(call);
+  }
+  card.append(photo,name,actions); host.append(card);
 }
-
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -422,7 +429,7 @@ function openSectionPage(index) {
   heading.className = "section-page-heading";
 
   const title = document.createElement("h2");
-  title.textContent = index === 1 ? "الحاج خالد العباسي" : (section.type === "instapay" ? "InstaPay" : (section.title || "القسم"));
+  title.textContent = section.title || "القسم";
 
   const subtitle = document.createElement("p");
   subtitle.textContent = siteState.name || "العباسي ماركت";
@@ -433,7 +440,7 @@ function openSectionPage(index) {
   const body = document.createElement("main");
   body.className = "section-page-body";
 
-  if (section.text && index !== 1) {
+  if (section.text && !(section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || "")))) {
     const description = document.createElement("div");
     description.className = "section-page-description";
     description.textContent = section.text;
@@ -447,8 +454,8 @@ function openSectionPage(index) {
   if (section.type === "instapay") renderInstapay(content);
   if (section.type === "delivery") renderDelivery(content);
 
-  const isOwnerSection = index === 1;
-  const ownerImageItem = isOwnerSection ? renderOwnerContact(content, section) : null;
+  const isOwnerSection = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
+  if (isOwnerSection) renderOwnerContact(content, section);
   const items = document.createElement("div");
   items.className = "subitems";
   if (!isOwnerSection) (section.items || []).forEach(item => {
@@ -457,9 +464,7 @@ function openSectionPage(index) {
   if (items.childElementCount) content.append(items);
 
   const hasSpecialContent = isOwnerSection || [
-    "vodafone",
-    "instapay",
-    "delivery"
+    "vodafone", "instapay", "delivery"
   ].includes(section.type);
 
   if (!section.text && !section.items?.length && !hasSpecialContent) {
@@ -550,7 +555,7 @@ function render() {
 
     const symbol = btn.querySelector(".symbol");
     const sectionTitle = btn.querySelector(".section-title");
-    if (index === 0 || /عروض/.test(section.title || "")) {
+    if (section.type === "offers" || index === 0 || /عروض/.test(section.title || "")) {
       symbol.innerHTML = '<span class="offers-app-icon" aria-label="العروض"><svg viewBox="0 0 120 110" role="img" aria-hidden="true"><defs><linearGradient id="offersGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".42" stop-color="#f8bd22"/><stop offset="1" stop-color="#b87500"/></linearGradient><linearGradient id="offersRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5555"/><stop offset="1" stop-color="#c90019"/></linearGradient></defs><path d="M12 18h12l9 48h48l13-35H34" fill="none" stroke="url(#offersGold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 43h48l-7 17H43z" fill="#f8bd22" opacity=".3"/><circle cx="43" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><circle cx="77" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><path d="M78 8h26v34H78z" rx="5" fill="url(#offersRed)" stroke="#a90016" stroke-width="2" transform="rotate(12 91 25)"/><text x="91" y="32" text-anchor="middle" font-size="25" font-weight="900" fill="#fff2a1">%</text><path d="M21 7l4 8m-13 4 9 2m88 17 7 4m-8-16 8-3" stroke="#e51b2a" stroke-width="4" stroke-linecap="round"/></svg></span>';
       sectionTitle.textContent = section.title || "العروض";
     } else if (section.type === "instapay") {
@@ -562,24 +567,24 @@ function render() {
     } else if (section.type === "delivery") {
       symbol.innerHTML = '<span class="delivery-app-icon" aria-label="Delivery"><svg viewBox="0 0 180 130" role="img" aria-hidden="true"><g fill="#ff9d00"><path d="M5 43h42q8 0 8 7t-8 7H5q-8 0-8-7t8-7zm-2 25h54q8 0 8 7t-8 7H3q-8 0-8-7t8-7z" opacity=".95"/></g><path d="M54 24h45q10 0 14 8l13 24-11 26H42l-7-35q-2-23 19-23z" fill="#ff9800"/><path d="M54 37h48l11 21H48z" fill="#ffb21c"/><path d="M57 44h9v7h-9zm14 0h9v7h-9zm14 0h9v7h-9zM54 55h9v7h-9zm14 0h9v7h-9zm14 0h9v7h-9z" fill="#fff"/><path d="M47 78h69" stroke="#b93613" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="88" r="10" fill="#10224f"/><circle cx="107" cy="88" r="10" fill="#10224f"/><circle cx="57" cy="88" r="4" fill="#fff"/><circle cx="107" cy="88" r="4" fill="#fff"/><path d="M77 32q8-19 27-16l12 4-5 10-13-2-8 12" fill="#ff1d25"/><circle cx="91" cy="17" r="11" fill="#ff1d25"/><path d="M83 17h17" stroke="#10224f" stroke-width="5"/><path d="M99 44l18 12 14 2-5 8-19-3-16-11z" fill="#ffb27a"/><path d="M118 56l19-2 10 7-5 8-23-2z" fill="#ed1c24"/><path d="M126 68l-9 14-8-3 7-17" fill="#10224f"/><path d="M41 92h92" stroke="#10224f" stroke-width="4" stroke-linecap="round"/></svg></span>';
       sectionTitle.textContent = "دليفري العباسي";
-    } else if (index === 3 || section.title === "الموقع") {
+    } else if (section.type === "location" || index === 3 || section.title === "الموقع") {
       symbol.innerHTML = '<span class="site-app-icon" aria-label="الموقع"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><path d="M50 7C29 7 13 23 13 44c0 27 37 50 37 50s37-23 37-50C87 23 71 7 50 7z" fill="#4285F4"/><path d="M50 7C34 7 20 17 15 32l21 9c2-8 8-13 14-13z" fill="#34A853"/><path d="M15 32C8 52 25 77 50 94V68c-10-7-16-16-14-27z" fill="#FBBC04"/><path d="M50 7c16 0 30 10 35 25l-21 9c-2-8-8-13-14-13z" fill="#EA4335"/><circle cx="50" cy="43" r="19" fill="#fff"/><circle cx="50" cy="43" r="9" fill="#4285F4"/></svg></span>';
       sectionTitle.textContent = "الموقع";
-    } else if (index === 1) {
+    } else if (section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""))) {
       btn.classList.add("section-button--owner");
       const ownerImage = document.createElement("img");
-      ownerImage.src = OWNER_KHALED_PHOTO;
-      ownerImage.alt = "الحاج خالد العباسي";
+      ownerImage.src = section.image || OWNER_KHALED_PHOTO;
+      ownerImage.alt = section.title || "صورة القسم";
       ownerImage.className = "owner-button-photo";
       symbol.append(ownerImage);
-      sectionTitle.textContent = "الحاج خالد العباسي";
+      sectionTitle.textContent = section.title || "القسم";
     } else {
       symbol.textContent = section.icon || "●";
       sectionTitle.textContent = section.title || "قسم";
     }
     btn.addEventListener("click", () => {
       // زر الموقع يفتح رابط خرائط Google مباشرة دون صفحة وسيطة.
-      if (index === 3 || section.title === "الموقع") {
+      if (section.type === "location" || index === 3 || section.title === "الموقع") {
         const locationUrl = String(section.url || "").trim();
         if (/^https?:\/\//i.test(locationUrl)) {
           window.location.href = locationUrl;
