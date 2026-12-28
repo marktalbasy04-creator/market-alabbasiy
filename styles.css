@@ -1476,3 +1476,19 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95%
 .sections > div .section-button--offers .offers-app-icon,
 .sections > div .section-button--offers .offers-app-icon svg{display:block;width:100%;height:100%;overflow:visible}
 .sections > div .section-button--offers .section-title{color:#b87908!important;text-shadow:0 1px 0 #fff1b8!important}
+
+
+/* 7 - لوحة التحكم */
+.section-button--admin {
+  --accent: #263f70;
+  background: linear-gradient(145deg, #dce8ff, #7895c9 75%, #36578e);
+  border-color: #36578e;
+}
+.section-button--admin .symbol {
+  color: #fff;
+  font-size: clamp(55px, 10vw, 78px);
+}
+.section-button--admin .section-title {
+  background: linear-gradient(145deg, #fff, #dce8ff);
+  color: #142c54;
+}
