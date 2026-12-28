@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/admin-apk.yml"
+      - "android-admin/**"
 
 permissions:
   contents: write
