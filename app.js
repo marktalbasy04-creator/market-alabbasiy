@@ -134,6 +134,8 @@ function normalizeState(state) {
         type: sectionType,
         text: String(section.text || ""),
         url: String(section.url || (sectionTitle === "الموقع" ? "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA" : "")),
+        whatsapp: sectionType === "contact" ? String(section.whatsapp || "01014969691") : section.whatsapp,
+        phone: sectionType === "contact" ? String(section.phone || "01014969691") : section.phone,
         items: Array.isArray(section.items) ? section.items : []
       };
     });
