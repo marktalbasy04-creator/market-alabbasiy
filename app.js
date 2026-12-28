@@ -117,7 +117,7 @@ function normalizeState(state) {
         : "";
 
       // الحفاظ على قسم التواصل القديم وربطه بالمحرر الديناميكي.
-      if (!sectionType && index === 1 && /خالد|الحاج/i.test(sectionTitle)) sectionType = "contact";
+      if (!sectionType && index === 1) sectionType = "contact";
 
       // ربط قسم الدليفري القديم تلقائياً بنوع الدليفري.
       if (
@@ -401,6 +401,33 @@ function renderOwnerContact(host, section) {
   }
   card.append(photo,name,actions); host.append(card);
 }
+function openImageGallery(images, startIndex) {
+  if (!images.length) return;
+  let index = startIndex;
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:100100;background:#07111eee;display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;";
+  const image = document.createElement("img");
+  image.style.cssText = "max-width:94vw;max-height:82vh;object-fit:contain;border-radius:10px;";
+  const close = document.createElement("button");
+  close.textContent = "×"; close.setAttribute("aria-label","إغلاق");
+  close.style.cssText = "position:absolute;top:16px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:32px;cursor:pointer;";
+  const previous = document.createElement("button");
+  previous.textContent = "‹"; previous.setAttribute("aria-label","الصورة السابقة");
+  previous.style.cssText = "position:absolute;left:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
+  const next = document.createElement("button");
+  next.textContent = "›"; next.setAttribute("aria-label","الصورة التالية");
+  next.style.cssText = "position:absolute;right:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
+  const counter = document.createElement("div");
+  counter.style.cssText = "position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;";
+  function paint(){image.src=images[index].src;image.alt=images[index].alt||"صورة العرض";counter.textContent=(index+1)+" / "+images.length;previous.hidden=images.length<2;next.hidden=images.length<2;}
+  function closeGallery(){overlay.remove();document.removeEventListener("keydown",keys);}
+  function keys(event){if(event.key==="Escape")closeGallery();if(event.key==="ArrowLeft")move(1);if(event.key==="ArrowRight")move(-1);}
+  function move(direction){index=(index+direction+images.length)%images.length;paint();}
+  close.addEventListener("click",closeGallery);previous.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
+  overlay.addEventListener("click",event=>{if(event.target===overlay)closeGallery();});
+  overlay.append(image,close,previous,next,counter);document.body.append(overlay);paint();document.addEventListener("keydown",keys);
+}
+
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -461,7 +488,14 @@ function openSectionPage(index) {
   if (!isOwnerSection) (section.items || []).forEach(item => {
     if (item !== ownerImageItem) items.append(renderItem(item));
   });
-  if (items.childElementCount) content.append(items);
+  if (items.childElementCount) {
+    content.append(items);
+    const galleryImages = Array.from(items.querySelectorAll("img"));
+    galleryImages.forEach((img, imageIndex) => {
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", () => openImageGallery(galleryImages, imageIndex));
+    });
+  }
 
   const hasSpecialContent = isOwnerSection || [
     "vodafone", "instapay", "delivery"
