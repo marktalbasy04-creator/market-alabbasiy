@@ -582,19 +582,22 @@ function render() {
     sections.append(wrap);
   });
 
-  // زر لوحة التحكم ثابت في الصفحة الرئيسية باعتباره الزر السابع،
-  // ولا يدخل ضمن الأقسام المحفوظة أو بيانات الدفع.
-  const adminWrap = document.createElement("div");
-  const adminButton = document.createElement("button");
-  adminButton.type = "button";
-  adminButton.className = "section-button section-button--admin";
-  adminButton.innerHTML =
-    '<span class="symbol" aria-hidden="true">⚙️</span><span class="section-title">لوحة التحكم</span>';
-  adminButton.addEventListener("click", () => {
-    location.href = "/admin/?panel=1";
-  });
-  adminWrap.append(adminButton);
-  sections.append(adminWrap);
+  // زر لوحة التحكم يظهر في صفحة الأدمن فقط، ولا يظهر للعملاء.
+  if (location.pathname.startsWith("/admin/")) {
+    const adminWrap = document.createElement("div");
+    const adminButton = document.createElement("button");
+    adminButton.type = "button";
+    adminButton.className = "section-button section-button--admin";
+    adminButton.innerHTML =
+      '<span class="symbol" aria-hidden="true">⚙️</span><span class="section-title">لوحة التحكم</span>';
+    adminButton.addEventListener("click", () => {
+      const url = new URL(location.href);
+      url.searchParams.set("panel", "1");
+      location.href = url.toString();
+    });
+    adminWrap.append(adminButton);
+    sections.append(adminWrap);
+  }
 }
 
 function renderItem(item) {
