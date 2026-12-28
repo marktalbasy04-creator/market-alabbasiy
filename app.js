@@ -589,21 +589,28 @@ function render() {
     sections.append(wrap);
   });
 
-  // زر لوحة التحكم يظهر في صفحة الأدمن فقط، ولا يظهر للعملاء.
-  if (location.pathname.startsWith("/admin/")) {
+  // زر لوحة التحكم هو الزر السابع في صفحة الإدارة فقط.
+  // صفحة العملاء لا تنشئ هذا الزر إطلاقاً، حتى لو كانت هناك عناصر قديمة في DOM.
+  const isAdminPage = document.body.dataset.page === "admin" &&
+    (location.pathname === "/admin/" || location.pathname === "/admin");
+  if (isAdminPage) {
     const adminWrap = document.createElement("div");
+    adminWrap.className = "admin-only-control";
     const adminButton = document.createElement("button");
     adminButton.type = "button";
     adminButton.className = "section-button section-button--admin";
     adminButton.innerHTML =
       '<span class="symbol" aria-hidden="true">⚙️</span><span class="section-title">لوحة التحكم</span>';
     adminButton.addEventListener("click", () => {
-      const url = new URL(location.href);
+      const url = new URL("/admin/", location.origin);
       url.searchParams.set("panel", "1");
       location.href = url.toString();
     });
     adminWrap.append(adminButton);
     sections.append(adminWrap);
+  } else {
+    sections.querySelectorAll(".admin-only-control, .section-button--admin")
+      .forEach(element => element.remove());
   }
 }
 
@@ -1438,7 +1445,7 @@ async function logout() {
 function setupEvents() {
   // لا نعرض أي زر لوحة تحكم في صفحة العملاء أو صفحة الحاج خالد.
   // دخول الإدارة متاح من الرابط المستقل /admin/?panel=1 فقط.
-  if (location.pathname.startsWith("/admin/") && new URLSearchParams(location.search).get("panel") === "1") {
+  if (document.body.dataset.page === "admin" && (location.pathname === "/admin/" || location.pathname === "/admin") && new URLSearchParams(location.search).get("panel") === "1") {
     if (isAdmin) {
       renderEditors();
       openDialog("adminDialog");
