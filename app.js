@@ -576,7 +576,18 @@ function render() {
       symbol.textContent = section.icon || "●";
       sectionTitle.textContent = section.title || "قسم";
     }
-    btn.addEventListener("click", () => openSectionPage(index));
+    btn.addEventListener("click", () => {
+      // زر الموقع يفتح رابط خرائط Google مباشرة دون صفحة وسيطة.
+      if (index === 3 || section.title === "الموقع") {
+        window.open(
+          "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA",
+          "_blank",
+          "noopener,noreferrer"
+        );
+        return;
+      }
+      openSectionPage(index);
+    });
 
     wrap.append(btn);
     sections.append(wrap);
