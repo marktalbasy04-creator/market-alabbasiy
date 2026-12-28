@@ -579,11 +579,7 @@ function render() {
     btn.addEventListener("click", () => {
       // زر الموقع يفتح رابط خرائط Google مباشرة دون صفحة وسيطة.
       if (index === 3 || section.title === "الموقع") {
-        window.open(
-          "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA",
-          "_blank",
-          "noopener,noreferrer"
-        );
+        window.location.href = "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA";
         return;
       }
       openSectionPage(index);
