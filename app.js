@@ -589,7 +589,7 @@ function render() {
 
     const symbol = btn.querySelector(".symbol");
     const sectionTitle = btn.querySelector(".section-title");
-    if (section.image && /^https?:\\/\\//i.test(section.image)) {
+    if (section.image && /^https?:\/\//i.test(section.image)) {
       const iconImage = document.createElement("img");
       iconImage.src = section.image; iconImage.alt = section.title || "شعار القسم";
       iconImage.style.cssText = "width:100%;height:100%;object-fit:contain;border-radius:12px;";
