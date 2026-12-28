@@ -470,21 +470,6 @@ function openSectionPage(index) {
     body.append(content);
   }
 
-  if (isOwnerSection) {
-    const footer = document.createElement("div");
-    footer.className = "section-page-footer";
-
-    const previousButton = document.createElement("button");
-    previousButton.type = "button";
-    previousButton.className = "section-page-previous";
-    previousButton.textContent = "السابق";
-    previousButton.addEventListener("click", closeSectionPage);
-
-    // صفحة العملاء تحتفظ بزر الرجوع فقط؛ إدارة المحل لها صفحة مستقلة على /admin/.
-    footer.append(previousButton);
-    body.append(footer);
-  }
-
   overlay.append(header, body);
   document.body.append(overlay);
   document.body.style.overflow = "hidden";
@@ -596,6 +581,20 @@ function render() {
     wrap.append(btn);
     sections.append(wrap);
   });
+
+  // زر لوحة التحكم ثابت في الصفحة الرئيسية باعتباره الزر السابع،
+  // ولا يدخل ضمن الأقسام المحفوظة أو بيانات الدفع.
+  const adminWrap = document.createElement("div");
+  const adminButton = document.createElement("button");
+  adminButton.type = "button";
+  adminButton.className = "section-button section-button--admin";
+  adminButton.innerHTML =
+    '<span class="symbol" aria-hidden="true">⚙️</span><span class="section-title">لوحة التحكم</span>';
+  adminButton.addEventListener("click", () => {
+    location.href = "/admin/?panel=1";
+  });
+  adminWrap.append(adminButton);
+  sections.append(adminWrap);
 }
 
 function renderItem(item) {
