@@ -27,7 +27,7 @@ const defaultState = {
     { title: "عروض العباسي", icon: "🏷️", text: "", items: [] },
     { title: "القسم الثاني", icon: "⭐", text: "", items: [] },
     { title: "دليفري", icon: "🛵", type: "delivery", text: "", items: [] },
-    { title: "الموقع", icon: "🌐", text: "", items: [] },
+    { title: "الموقع", icon: "🌐", text: "", url: "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA", items: [] },
     { title: "فودافون كاش", icon: "📱", type: "vodafone", text: "", items: [] },
     { title: "إنستا باي", icon: "IP", type: "instapay", text: "", items: [] }
   ],
@@ -129,6 +129,7 @@ function normalizeState(state) {
         icon: String(section.icon || ""),
         type: sectionType,
         text: String(section.text || ""),
+        url: String(section.url || (sectionTitle === "الموقع" ? "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA" : "")),
         items: Array.isArray(section.items) ? section.items : []
       };
     });
@@ -579,7 +580,12 @@ function render() {
     btn.addEventListener("click", () => {
       // زر الموقع يفتح رابط خرائط Google مباشرة دون صفحة وسيطة.
       if (index === 3 || section.title === "الموقع") {
-        window.location.href = "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA";
+        const locationUrl = String(section.url || "").trim();
+        if (/^https?:\/\//i.test(locationUrl)) {
+          window.location.href = locationUrl;
+        } else {
+          showToast("رابط الموقع غير مضبوط. حدّثه من لوحة الإدارة.");
+        }
         return;
       }
       openSectionPage(index);
@@ -1264,7 +1270,23 @@ function renderEditors() {
       }
     });
 
-    box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
+    const isLocationSection = (section.title || "").trim() === "الموقع";
+    if (isLocationSection) {
+      const locationLabel = document.createElement("label");
+      locationLabel.textContent = "رابط الموقع على خرائط Google";
+      locationLabel.style.cssText = "display:block;margin:12px 0 7px;font-weight:800;color:#173b76";
+      const locationInput = document.createElement("input");
+      locationInput.type = "url";
+      locationInput.inputMode = "url";
+      locationInput.placeholder = "الصق رابط Google Maps هنا";
+      locationInput.value = section.url || "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA";
+      locationInput.dataset.field = "url";
+      locationInput.style.cssText = "width:100%;box-sizing:border-box;min-height:49px;padding:11px 12px;border:1px solid #cbd9eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;font-size:15px";
+      [title, icon, type, textArea, items, fileLabel, fileInput, uploadButton].forEach(el => { el.hidden = true; });
+      box.append(locationLabel, locationInput);
+    } else {
+      box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
+    }
     editors.append(box);
   });
 }
@@ -1337,13 +1359,24 @@ function collectState() {
       throw new Error(`محتوى القسم ${index + 1} يجب أن يكون قائمة`);
     }
 
-    updated.sections.push({
-      title: get("title").value.trim(),
+    const sectionTitle = get("title").value.trim();
+    const sectionData = {
+      title: sectionTitle,
       icon: get("icon").value.trim(),
       type: get("type").value,
       text: get("text").value.trim(),
       items
-    });
+    };
+    if (sectionTitle === "الموقع") {
+      const locationUrl = (get("url")?.value || "").trim();
+      if (!/^https?:\/\//i.test(locationUrl)) {
+        throw new Error("الصق رابط موقع صحيح يبدأ بـ https:// أو http://");
+      }
+      sectionData.url = locationUrl;
+    } else if (get("url")) {
+      sectionData.url = get("url").value.trim();
+    }
+    updated.sections.push(sectionData);
   });
 
   if (updated.sections.length < 1 || updated.sections.length > 30) {
