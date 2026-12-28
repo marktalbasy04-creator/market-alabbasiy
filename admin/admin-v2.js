@@ -157,7 +157,8 @@
     $("addSection").addEventListener("click",()=>{state.sections.push({title:"قسم جديد",icon:"⭐",type:"custom",text:"",items:[]});renderSections();});
     $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:""});renderAccounts("wallets");});
     $("addInstapay").addEventListener("click",()=>{state.instapay.push({name:"",ipa:"",url:""});renderAccounts("instapay");});
-    $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});\n    $("saveButton").addEventListener("click",saveAll);
+    $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});
+    $("saveButton").addEventListener("click",saveAll);
     $("confirmDelete").addEventListener("click",confirmDelete);
     $("cancelDelete").addEventListener("click",()=>$("deleteDialog").close());
     $("logoutButton").addEventListener("click",async()=>{await fetch("/api/logout",{method:"POST"});location.reload();});
