@@ -589,7 +589,13 @@ function render() {
 
     const symbol = btn.querySelector(".symbol");
     const sectionTitle = btn.querySelector(".section-title");
-    if (section.type === "offers" || index === 0 || /عروض/.test(section.title || "")) {
+    if (section.image && /^https?:\\/\\//i.test(section.image)) {
+      const iconImage = document.createElement("img");
+      iconImage.src = section.image; iconImage.alt = section.title || "شعار القسم";
+      iconImage.style.cssText = "width:100%;height:100%;object-fit:contain;border-radius:12px;";
+      symbol.append(iconImage);
+      sectionTitle.textContent = section.title || "القسم";
+    } else if (section.type === "offers" || index === 0 || /عروض/.test(section.title || "")) {
       symbol.innerHTML = '<span class="offers-app-icon" aria-label="العروض"><svg viewBox="0 0 120 110" role="img" aria-hidden="true"><defs><linearGradient id="offersGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".42" stop-color="#f8bd22"/><stop offset="1" stop-color="#b87500"/></linearGradient><linearGradient id="offersRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5555"/><stop offset="1" stop-color="#c90019"/></linearGradient></defs><path d="M12 18h12l9 48h48l13-35H34" fill="none" stroke="url(#offersGold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 43h48l-7 17H43z" fill="#f8bd22" opacity=".3"/><circle cx="43" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><circle cx="77" cy="77" r="7" fill="url(#offersGold)" stroke="#9b5b00" stroke-width="2"/><path d="M78 8h26v34H78z" rx="5" fill="url(#offersRed)" stroke="#a90016" stroke-width="2" transform="rotate(12 91 25)"/><text x="91" y="32" text-anchor="middle" font-size="25" font-weight="900" fill="#fff2a1">%</text><path d="M21 7l4 8m-13 4 9 2m88 17 7 4m-8-16 8-3" stroke="#e51b2a" stroke-width="4" stroke-linecap="round"/></svg></span>';
       sectionTitle.textContent = section.title || "العروض";
     } else if (section.type === "instapay") {
