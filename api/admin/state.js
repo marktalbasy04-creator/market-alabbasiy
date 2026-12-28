@@ -22,10 +22,10 @@ export default async function handler(req, res) {
       Array.isArray(state) ||
       !Array.isArray(state.sections) ||
       state.sections.length < 1 ||
-      state.sections.length > 30
+      state.sections.length > 500
     ) {
       return res.status(400).json({
-        error: "يجب أن تحتوي الصفحة على قسم واحد على الأقل وبحد أقصى 30 قسمًا"
+        error: "يجب أن تحتوي الصفحة على قسم واحد على الأقل وبحد أقصى 500 قسم"
       });
     }
 
