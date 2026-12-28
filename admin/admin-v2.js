@@ -90,7 +90,7 @@
       const icon=field("اللوجو أو الرمز",section.icon,v=>section.icon=v);
       const typeWrap=document.createElement("label");typeWrap.className="field";const caption=document.createElement("span");caption.textContent="نوع القسم";typeWrap.append(caption);
       const select=document.createElement("select");TYPES.forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);});select.value=section.type;select.addEventListener("change",()=>{section.type=select.value;renderSections();});typeWrap.append(select);
-      c.append(title,icon,typeWrap);
+      c.append(title,icon,uploadField("صورة أو شعار الزر (اختياري)",section.image||"",v=>section.image=v),typeWrap);
       c.append(field("وصف أو رسالة داخل القسم",section.text,v=>section.text=v,{multiline:true}));
       if(section.type==="contact"){
         c.append(uploadField("صورة / شعار القسم",section.image,v=>section.image=v));
@@ -157,7 +157,7 @@
     $("addSection").addEventListener("click",()=>{state.sections.push({title:"قسم جديد",icon:"⭐",type:"custom",text:"",items:[]});renderSections();});
     $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:""});renderAccounts("wallets");});
     $("addInstapay").addEventListener("click",()=>{state.instapay.push({name:"",ipa:"",url:""});renderAccounts("instapay");});
-    $("saveButton").addEventListener("click",saveAll);
+    $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});\n    $("saveButton").addEventListener("click",saveAll);
     $("confirmDelete").addEventListener("click",confirmDelete);
     $("cancelDelete").addEventListener("click",()=>$("deleteDialog").close());
     $("logoutButton").addEventListener("click",async()=>{await fetch("/api/logout",{method:"POST"});location.reload();});
