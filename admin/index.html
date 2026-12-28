@@ -43,22 +43,22 @@
   </style>
 </head>
 <body>
-  <header class="section-page-header">
-    <button class="section-page-back" type="button" aria-label="رجوع" onclick="location.href='/'">→</button>
-    <div class="section-page-heading">
-      <h2>لوحة تحكم العباسي ماركت</h2>
-      <p id="storeSubtitle">العباسي ماركت</p>
+  <header class="hero">
+    <div class="hero-decoration" aria-hidden="true">🛒</div>
+    <div class="brand" aria-label="العباسي ماركت">
+      <span class="logo" id="logoMark">م</span>
+      <span class="brand-text">
+        <strong id="storeName">العباسي ماركت</strong>
+        <small id="storeSubtitle">أهلاً وسهلاً بكم</small>
+      </span>
     </div>
+    <p class="hint">واجهة إدارة العباسي ماركت</p>
   </header>
 
-  <main class="section-page-body"></main>
-
-  <!-- عناصر داخلية يحتاجها ملف التطبيق المشترك، ولا تظهر كواجهة تسوق للعملاء -->
-  <div class="admin-runtime-hidden" aria-hidden="true">
-    <span id="logoMarkRuntime"></span>
-    <section id="sections" class="sections"></section>
-    <div id="customLine" class="custom-line"></div>
-  </div>
+  <main class="container">
+    <section id="sections" class="sections" aria-label="أقسام المحل ولوحة التحكم"></section>
+    <div id="customLine" class="custom-line" hidden></div>
+  </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <dialog id="loginDialog" class="dialog login-dialog">
