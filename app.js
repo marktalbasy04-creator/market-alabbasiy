@@ -551,8 +551,22 @@ function render() {
 
   const customLine = $("customLine");
   if (customLine) {
-    customLine.textContent = siteState.customLine || "";
-    customLine.hidden = !siteState.customLine;
+    const message = siteState.customLine || "";
+    customLine.replaceChildren();
+    customLine.hidden = !message;
+    if (message) {
+      const track = document.createElement("div");
+      track.className = "custom-line-track";
+      const first = document.createElement("span");
+      first.className = "custom-line-message";
+      first.textContent = message;
+      const second = document.createElement("span");
+      second.className = "custom-line-message";
+      second.textContent = message;
+      second.setAttribute("aria-hidden", "true");
+      track.append(first, second);
+      customLine.append(track);
+    }
   }
 
   const logo = $("logoMark");
