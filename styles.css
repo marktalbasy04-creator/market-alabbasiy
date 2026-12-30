@@ -1514,10 +1514,10 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95%
   text-align: center;
 }
 .logo {
-  width: 112px;
-  height: 112px;
-  min-width: 112px;
-  border-radius: 24px;
+  width: 128px;
+  height: 128px;
+  min-width: 128px;
+  border-radius: 26px;
   border: 3px solid #f6c64b;
 }
 .logo img { object-fit: contain; }
@@ -1560,7 +1560,7 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95%
 @media (max-width:480px) {
   .hero { min-height: 0; padding: 20px 10px 24px; gap: 0; }
   .brand { gap: 8px; }
-  .logo { width: 92px; height: 92px; min-width: 92px; border-radius: 20px; }
+  .logo { width: 106px; height: 106px; min-width: 106px; border-radius: 22px; }
   .brand strong { font-size: 25px; }
   .brand-subtitle { margin-top: 10px; padding: 8px 15px; font-size: 14px; }
   .hero .custom-line { margin-top: 8px; padding: 8px 13px; font-size: 13px; }
