@@ -293,9 +293,13 @@ function closeSectionPage(fromPopState = false) {
 }
 
 function setupSectionPageHistory() {
-  window.addEventListener("popstate", () => {
-    // خطوة الرجوع التي أضفناها عند فتح القسم تعيد المستخدم للصفحة الرئيسية.
-    if (sectionPageHistoryActive) {
+  window.addEventListener("popstate", event => {
+    // إذا رجعنا من عارض الصورة إلى سجل القسم، اترك القسم مفتوحاً.
+    // أغلق القسم فقط عندما تكون الخطوة السابقة خارج حالة القسم نفسها.
+    if (
+      sectionPageHistoryActive &&
+      !(event.state && event.state.abbasiySectionPage === true)
+    ) {
       closeSectionPage(true);
     }
   });
