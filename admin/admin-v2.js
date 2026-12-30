@@ -75,8 +75,10 @@
     list.forEach((item,index)=>{
       const c=card((kind==="wallets"?"محفظة ":"حساب إنستا باي ")+(index+1),"تعديل بيانات هذا الحساب لا يؤثر على الحسابات الأخرى.");
       c.append(field("الاسم",item.name,v=>item.name=v));
-      if(kind==="wallets") c.append(field("رقم الموبايل",item.number,v=>item.number=v,{type:"tel",dir:"ltr"}));
-      else {c.append(field("اليوزر / عنوان الحساب",item.ipa,v=>item.ipa=v,{dir:"ltr"}));c.append(field("رابط الدفع (اختياري)",item.url,v=>item.url=v,{dir:"ltr"}));}
+      if(kind==="wallets") {
+        c.append(field("النص الظاهر أسفل اسم المحفظة",item.displayText||"",v=>item.displayText=v,{multiline:true,placeholder:"اكتب أي نص يظهر للعملاء داخل زر المحفظة"}));
+        c.append(field("رقم المحفظة الحقيقي (يُستخدم في التحويل فقط)",item.number,v=>item.number=v,{type:"tel",dir:"ltr"}));
+      } else {c.append(field("اليوزر / عنوان الحساب",item.ipa,v=>item.ipa=v,{dir:"ltr"}));c.append(field("رابط الدفع (اختياري)",item.url,v=>item.url=v,{dir:"ltr"}));}
       c.append(button("حذف هذا الحساب",()=>{if(confirm("هل أنت متأكد من حذف هذا الحساب؟")){list.splice(index,1);renderAccounts(kind);}},"danger"));
       host.append(c);
     });
@@ -166,7 +168,6 @@
     $("editName").value=state.name||"";$("editSubtitle").value=state.subtitle||"";
     $("editLogo").value=state.logo||"";$("editColor").value=state.color||"#174c91";
     $("customLine").value=state.customLine||"";
-    $("vodafoneNote").value=state.vodafoneNote||"";
     $("deliveryMessage").value=state.deliveryMessage||"";
     $("deliveryPhone").value=state.deliveryPhone||"";
     renderOffers();renderSections();renderAccounts("wallets");renderAccounts("instapay");
@@ -180,7 +181,7 @@
     try{
       state.name=$("editName").value.trim();state.subtitle=$("editSubtitle").value.trim();
       state.logo=$("editLogo").value.trim();state.color=$("editColor").value;
-      state.customLine=$("customLine").value;state.vodafoneNote=$("vodafoneNote").value;state.deliveryMessage=$("deliveryMessage").value;
+      state.customLine=$("customLine").value;state.deliveryMessage=$("deliveryMessage").value;
       state.deliveryPhone=$("deliveryPhone").value.trim();
       await api("/api/admin/state",{method:"PUT",body:JSON.stringify({state})});
       toast("تم حفظ الإعدادات بنجاح");$("saveStatus").textContent="آخر حفظ: "+new Date().toLocaleString("ar-EG");
@@ -200,7 +201,7 @@
     try{await api("/api/state");}catch{}
     $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("loginPassword").value})});$("loginDialog").close();state=normalize((await api("/api/state")).state);$("adminApp").hidden=false;render();}catch(err){$("loginError").textContent=err.message;}});
     $("addSection").addEventListener("click",()=>{state.sections.push({title:"قسم جديد",icon:"⭐",type:"custom",text:"",items:[]});renderSections();});
-    $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:""});renderAccounts("wallets");});
+    $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:"",displayText:""});renderAccounts("wallets");});
     $("addInstapay").addEventListener("click",()=>{state.instapay.push({name:"",ipa:"",url:""});renderAccounts("instapay");});
     $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});
     $("saveButton").addEventListener("click",saveAll);
