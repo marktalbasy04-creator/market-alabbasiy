@@ -7,14 +7,15 @@ on:
       - apps/android-windows-packaging
     paths:
       - "apps/**"
+      - "android-admin/**"
       - ".github/workflows/build-store-apps.yml"
 
 permissions:
   contents: read
 
 jobs:
-  windows:
-    name: Windows installer (${{ matrix.arch }})
+  windows-client:
+    name: Windows client installer (${{ matrix.arch }})
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -30,19 +31,45 @@ jobs:
           node-version: 18
           cache: npm
           cache-dependency-path: apps/windows/package.json
-      - name: Install dependencies
-        run: npm install
-      - name: Build installer
+      - run: npm install
+      - name: Build client installer
         run: npx electron-builder --win nsis --${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: alabbasi-market-windows-${{ matrix.arch }}
+          name: alabbasi-market-client-windows-${{ matrix.arch }}
           path: apps/windows/dist/*.exe
           if-no-files-found: error
           retention-days: 30
 
-  android:
-    name: Android APK
+  windows-admin:
+    name: Windows admin installer (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ia32, x64]
+    defaults:
+      run:
+        working-directory: apps/windows-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+          cache-dependency-path: apps/windows-admin/package.json
+      - run: npm install
+      - name: Build admin installer
+        run: npx electron-builder --win nsis --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alabbasi-market-admin-windows-${{ matrix.arch }}
+          path: apps/windows-admin/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  android-client:
+    name: Android client APK
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,18 +85,44 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Install dependencies
-        run: npm install
+      - run: npm install
       - name: Create Android project
         run: npx cap add android
-      - name: Build debug APK
+      - name: Build client APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: alabbasi-market-android-apk
+          name: alabbasi-market-client-android-apk
           path: apps/android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  android-admin:
+    name: Android admin APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Generate Gradle wrapper
+        working-directory: android-admin
+        run: gradle wrapper --gradle-version 8.9
+      - name: Build admin APK
+        working-directory: android-admin
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alabbasi-market-admin-android-apk
+          path: android-admin/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
