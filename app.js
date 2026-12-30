@@ -254,7 +254,21 @@ function addSectionPageStyles() {
       background:linear-gradient(135deg,#6541a5,#8057c8);color:#fff;
       box-shadow:0 5px 16px #6541a533;
     }
+    .offers-page-content{width:100%;max-width:980px;margin:0 auto}
+    .offers-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .offer-card{position:relative;min-width:0;overflow:hidden;background:#fff;border:1px solid #e3eaf4;border-radius:22px;box-shadow:0 10px 28px rgba(18,48,88,.09)}
+    .offer-image-button{display:block;position:relative;width:100%;padding:0;border:0;background:#eef3fa;cursor:zoom-in;overflow:hidden}
+    .offer-image-button img{display:block;width:100%;height:clamp(190px,32vw,340px);object-fit:contain;background:#f7f9fc;transition:transform .25s ease}
+    .offer-image-button:active img{transform:scale(.985)}
+    .offer-zoom-hint{display:block;margin:0;padding:8px 12px;background:#f4f7fb;color:#64748b;text-align:center;font-size:12px}
+    .offer-description{margin:0;padding:15px 16px;color:#243b59;font-size:15px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+    .offer-link{display:flex;align-items:center;justify-content:center;min-height:46px;margin:0 14px 14px;padding:10px 14px;border-radius:13px;background:linear-gradient(135deg,#0756b5,#06377f);color:#fff;text-decoration:none;font-weight:800}
+    .offers-empty{display:grid;justify-items:center;gap:8px;padding:42px 18px;border:1px dashed #cbd8e8;border-radius:22px;background:#fff;color:#64748b;text-align:center}
+    .offers-empty span{font-size:42px}.offers-empty strong{color:#173b76;font-size:18px}.offers-empty p{margin:0;font-size:13px}
     @media(max-width:560px) {
+      .offers-grid{grid-template-columns:1fr;gap:14px}
+      .offer-image-button img{height:auto;max-height:68vh;min-height:180px}
+      .offer-description{font-size:14px;padding:13px}
       .section-page-header{min-height:68px;padding:10px 13px}
       .section-page-heading h2{font-size:17px}
       .section-page-body{padding:15px 12px 35px}
@@ -430,6 +444,79 @@ function openImageGallery(images, startIndex) {
   overlay.append(image,close,previous,next,counter);document.body.append(overlay);paint();document.addEventListener("keydown",keys);
 }
 
+
+function renderOffersContent(host, section) {
+  const items = Array.isArray(section.items) ? section.items : [];
+  const grid = document.createElement("div");
+  grid.className = "offers-grid";
+  const gallery = items.filter(item => item && item.image).map(item => ({
+    src: item.image,
+    alt: item.text || "صورة العرض"
+  }));
+
+  items.forEach(item => {
+    if (!item || (!item.text && !item.image && !item.url)) return;
+    const card = document.createElement("article");
+    card.className = "offer-card";
+
+    if (item.image) {
+      const imageButton = document.createElement("button");
+      imageButton.type = "button";
+      imageButton.className = "offer-image-button";
+      imageButton.setAttribute("aria-label", "تكبير صورة العرض");
+      const image = document.createElement("img");
+      image.src = item.image;
+      image.alt = item.text || "صورة العرض";
+      image.loading = "lazy";
+      imageButton.append(image);
+      imageButton.addEventListener("click", () => {
+        const imageIndex = gallery.findIndex(entry => entry.src === item.image);
+        openImageGallery(gallery, Math.max(0, imageIndex));
+      });
+      card.append(imageButton);
+      const zoomHint = document.createElement("span");
+      zoomHint.className = "offer-zoom-hint";
+      zoomHint.textContent = "اضغط للتكبير";
+      card.append(zoomHint);
+    }
+
+    if (item.text) {
+      const description = document.createElement("p");
+      description.className = "offer-description";
+      description.textContent = item.text;
+      card.append(description);
+    }
+
+    if (item.url) {
+      let safeUrl = "";
+      try {
+        const parsed = new URL(item.url, location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") safeUrl = parsed.href;
+      } catch {}
+      if (safeUrl) {
+        const link = document.createElement("a");
+        link.className = "offer-link";
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.label || "اعرف المزيد";
+        card.append(link);
+      }
+    }
+
+    grid.append(card);
+  });
+
+  if (!grid.childElementCount) {
+    const empty = document.createElement("div");
+    empty.className = "offers-empty";
+    empty.innerHTML = '<span aria-hidden="true">🏷️</span><strong>لا توجد عروض مضافة حالياً</strong><p>تابعنا قريباً لمشاهدة أحدث العروض.</p>';
+    host.append(empty);
+    return;
+  }
+  host.append(grid);
+}
+
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -479,27 +566,34 @@ function openSectionPage(index) {
   const content = document.createElement("div");
   content.className = "section-content";
 
-  if (section.type === "vodafone") renderVodafone(content);
-  if (section.type === "instapay") renderInstapay(content);
-  if (section.type === "delivery") renderDelivery(content);
-
+  const isOffersSection = section.type === "offers" || index === 0 || /عروض/.test(section.title || "");
   const isOwnerSection = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
-  if (isOwnerSection) renderOwnerContact(content, section);
-  const items = document.createElement("div");
-  items.className = "subitems";
-  if (!isOwnerSection) (section.items || []).forEach(item => {
-    if (item !== ownerImageItem) items.append(renderItem(item));
-  });
-  if (items.childElementCount) {
-    content.append(items);
-    const galleryImages = Array.from(items.querySelectorAll("img"));
-    galleryImages.forEach((img, imageIndex) => {
-      img.style.cursor = "zoom-in";
-      img.addEventListener("click", () => openImageGallery(galleryImages, imageIndex));
+
+  if (isOffersSection) {
+    content.classList.add("offers-page-content");
+    renderOffersContent(content, section);
+  } else {
+    if (section.type === "vodafone") renderVodafone(content);
+    if (section.type === "instapay") renderInstapay(content);
+    if (section.type === "delivery") renderDelivery(content);
+    if (isOwnerSection) renderOwnerContact(content, section);
+
+    const items = document.createElement("div");
+    items.className = "subitems";
+    if (!isOwnerSection) (section.items || []).forEach(item => {
+      if (item !== ownerImageItem) items.append(renderItem(item));
     });
+    if (items.childElementCount) {
+      content.append(items);
+      const galleryImages = Array.from(items.querySelectorAll("img"));
+      galleryImages.forEach((img, imageIndex) => {
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", () => openImageGallery(galleryImages, imageIndex));
+      });
+    }
   }
 
-  const hasSpecialContent = isOwnerSection || [
+  const hasSpecialContent = isOffersSection || isOwnerSection || [
     "vodafone", "instapay", "delivery"
   ].includes(section.type);
 
