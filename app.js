@@ -151,7 +151,8 @@ function normalizeState(state) {
       .filter(w => w && typeof w === "object")
       .map(w => ({
         name: String(w.name || "").trim(),
-        number: String(w.number || "").replace(/\s/g, "")
+        number: String(w.number || "").replace(/\s/g, ""),
+        displayText: String(w.displayText || "").trim()
       }))
       .filter(w => w.name && /^01\d{9}$/.test(w.number));
   }
@@ -932,11 +933,6 @@ function renderVodafone(host) {
   walletButtons.setAttribute("aria-label", "اختيار محفظة فودافون كاش");
   walletButtons.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px";
 
-  const extraName = document.createElement("p");
-  extraName.textContent = String(siteState?.vodafoneNote || "").trim();
-  extraName.style.cssText = "margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #f0dddd;color:#8f2430;font-weight:700;line-height:1.8;white-space:pre-wrap";
-  extraName.hidden = !extraName.textContent;
-
   const numberBox = document.createElement("div");
   numberBox.style.cssText = "padding:12px 14px;margin-bottom:15px;border-radius:13px;background:#fff;border:1px solid #f0dddd";
 
@@ -1029,11 +1025,11 @@ function renderVodafone(host) {
     const name = document.createElement("span");
     name.textContent = wallet.name;
     name.style.cssText = "font-size:13px;line-height:1.3";
-    const number = document.createElement("span");
-    number.textContent = wallet.number;
-    number.dir = "ltr";
-    number.style.cssText = "font-size:10px;line-height:1.2;font-weight:700;white-space:nowrap";
-    button.append(name, number);
+    const displayText = document.createElement("span");
+    displayText.textContent = String(wallet.displayText || "").trim();
+    displayText.style.cssText = "font-size:10px;line-height:1.3;font-weight:700;white-space:normal;overflow-wrap:anywhere";
+    displayText.hidden = !displayText.textContent;
+    button.append(name, displayText);
     button.addEventListener("click", () => {
       selectedWalletIndex = index;
       updateWallet();
@@ -1091,7 +1087,7 @@ function renderVodafone(host) {
     card.append(heading, empty);
   } else {
     card.append(
-      heading, description, walletButtons, ...(extraName.hidden ? [] : [extraName]), numberBox,
+      heading, description, walletButtons, numberBox,
       amountLabel, amount, copyButton, dialButton, note
     );
   }
