@@ -989,8 +989,8 @@ function renderVodafone(host) {
       return "";
     }
 
-    const number = wallet.number.replace(/\\D/g, "");
-    if (!/^01\\d{9}$/.test(number)) {
+    const number = wallet.number.replace(/\D/g, "");
+    if (!/^01\d{9}$/.test(number)) {
       showToast("رقم المحفظة غير صحيح");
       return "";
     }
