@@ -1,0 +1,13 @@
+{
+  "appId": "com.alabbasi.market",
+  "appName": "العباسي ماركت",
+  "webDir": "www",
+  "server": {
+    "url": "https://market-alabbasiy.vercel.app/",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
