@@ -1565,3 +1565,39 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 95%
   .brand-subtitle { margin-top: 10px; padding: 8px 15px; font-size: 14px; }
   .hero .custom-line { margin-top: 8px; padding: 8px 13px; font-size: 13px; }
 }
+
+
+/* شريط إعلاني متحرك للسطر الإضافي */
+.custom-line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  padding: 15px 0;
+}
+.custom-line-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: customLineMarquee 18s linear infinite;
+  will-change: transform;
+}
+.custom-line-message {
+  display: block;
+  flex: 0 0 auto;
+  direction: rtl;
+  padding-inline: 42px;
+}
+.custom-line:hover .custom-line-track {
+  animation-play-state: paused;
+}
+@keyframes customLineMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .custom-line-track { animation: none; }
+  .custom-line { white-space: normal; }
+  .custom-line-track { width: 100%; }
+  .custom-line-message:nth-child(2) { display: none; }
+}
