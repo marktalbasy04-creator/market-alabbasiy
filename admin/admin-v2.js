@@ -15,7 +15,7 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const defaults = {
     name:"العباسي ماركت", subtitle:"أهلاً وسهلاً بكم", logo:"م", color:"#174c91",
-    customLine:"", deliveryPhone:"01006760999", deliveryMessage:"",
+    customLine:"", vodafoneNote:"", deliveryPhone:"01006760999", deliveryMessage:"",
     sections:[
       {title:"عروض العباسي",icon:"🏷️",type:"offers",text:"",items:[]},
       {title:"الحاج خالد العباسي",icon:"👤",type:"contact",text:"",image:"",whatsapp:"01014969691",phone:"01014969691",items:[]},
@@ -166,6 +166,7 @@
     $("editName").value=state.name||"";$("editSubtitle").value=state.subtitle||"";
     $("editLogo").value=state.logo||"";$("editColor").value=state.color||"#174c91";
     $("customLine").value=state.customLine||"";
+    $("vodafoneNote").value=state.vodafoneNote||"";
     $("deliveryMessage").value=state.deliveryMessage||"";
     $("deliveryPhone").value=state.deliveryPhone||"";
     renderOffers();renderSections();renderAccounts("wallets");renderAccounts("instapay");
@@ -179,7 +180,7 @@
     try{
       state.name=$("editName").value.trim();state.subtitle=$("editSubtitle").value.trim();
       state.logo=$("editLogo").value.trim();state.color=$("editColor").value;
-      state.customLine=$("customLine").value;state.deliveryMessage=$("deliveryMessage").value;
+      state.customLine=$("customLine").value;state.vodafoneNote=$("vodafoneNote").value;state.deliveryMessage=$("deliveryMessage").value;
       state.deliveryPhone=$("deliveryPhone").value.trim();
       await api("/api/admin/state",{method:"PUT",body:JSON.stringify({state})});
       toast("تم حفظ الإعدادات بنجاح");$("saveStatus").textContent="آخر حفظ: "+new Date().toLocaleString("ar-EG");
