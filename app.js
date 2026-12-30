@@ -418,30 +418,108 @@ function renderOwnerContact(host, section) {
   card.append(photo,name,actions); host.append(card);
 }
 function openImageGallery(images, startIndex) {
-  if (!images.length) return;
-  let index = startIndex;
+  if (!Array.isArray(images) || !images.length) return;
+
+  let index = Math.max(0, Math.min(startIndex, images.length - 1));
+  const previousBodyOverflow = document.body.style.overflow;
   const overlay = document.createElement("div");
-  overlay.style.cssText = "position:fixed;inset:0;z-index:100100;background:#07111eee;display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "عارض صور العروض");
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "z-index:100100",
+    "box-sizing:border-box",
+    "width:100%",
+    "height:100%",
+    "height:100dvh",
+    "padding:calc(58px + env(safe-area-inset-top)) 12px calc(54px + env(safe-area-inset-bottom))",
+    "background:rgba(3,10,24,.96)",
+    "display:flex",
+    "align-items:center",
+    "justify-content:center",
+    "direction:ltr",
+    "overscroll-behavior:contain"
+  ].join(";");
+
   const image = document.createElement("img");
-  image.style.cssText = "max-width:94vw;max-height:82vh;object-fit:contain;border-radius:10px;";
+  image.alt = "صورة العرض";
+  image.draggable = false;
+  image.decoding = "async";
+  image.style.cssText = [
+    "display:block",
+    "width:auto",
+    "height:auto",
+    "max-width:100%",
+    "max-height:100%",
+    "object-fit:contain",
+    "object-position:center",
+    "border-radius:8px",
+    "box-shadow:0 12px 40px rgba(0,0,0,.35)"
+  ].join(";");
+
+  const buttonStyle = "position:absolute;z-index:2;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:14px;background:#14243dcc;color:#fff;cursor:pointer;touch-action:manipulation;";
   const close = document.createElement("button");
-  close.textContent = "×"; close.setAttribute("aria-label","إغلاق");
-  close.style.cssText = "position:absolute;top:16px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:32px;cursor:pointer;";
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label", "إغلاق");
+  close.style.cssText = buttonStyle + "top:calc(10px + env(safe-area-inset-top));right:12px;width:46px;height:46px;font-size:32px;line-height:1;";
+
   const previous = document.createElement("button");
-  previous.textContent = "‹"; previous.setAttribute("aria-label","الصورة السابقة");
-  previous.style.cssText = "position:absolute;left:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
+  previous.type = "button";
+  previous.textContent = "‹";
+  previous.setAttribute("aria-label", "الصورة السابقة");
+  previous.style.cssText = buttonStyle + "left:10px;top:50%;transform:translateY(-50%);width:44px;height:58px;font-size:38px;";
+
   const next = document.createElement("button");
-  next.textContent = "›"; next.setAttribute("aria-label","الصورة التالية");
-  next.style.cssText = "position:absolute;right:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
+  next.type = "button";
+  next.textContent = "›";
+  next.setAttribute("aria-label", "الصورة التالية");
+  next.style.cssText = buttonStyle + "right:10px;top:50%;transform:translateY(-50%);width:44px;height:58px;font-size:38px;";
+
   const counter = document.createElement("div");
-  counter.style.cssText = "position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;";
-  function paint(){image.src=images[index].src;image.alt=images[index].alt||"صورة العرض";counter.textContent=(index+1)+" / "+images.length;previous.hidden=images.length<2;next.hidden=images.length<2;}
-  function closeGallery(){overlay.remove();document.removeEventListener("keydown",keys);}
-  function keys(event){if(event.key==="Escape")closeGallery();if(event.key==="ArrowLeft")move(1);if(event.key==="ArrowRight")move(-1);}
-  function move(direction){index=(index+direction+images.length)%images.length;paint();}
-  close.addEventListener("click",closeGallery);previous.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
-  overlay.addEventListener("click",event=>{if(event.target===overlay)closeGallery();});
-  overlay.append(image,close,previous,next,counter);document.body.append(overlay);paint();document.addEventListener("keydown",keys);
+  counter.setAttribute("aria-live", "polite");
+  counter.style.cssText = "position:absolute;z-index:2;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:700;";
+
+  function paint() {
+    image.src = images[index].src;
+    image.alt = images[index].alt || "صورة العرض";
+    counter.textContent = (index + 1) + " / " + images.length;
+    previous.hidden = images.length < 2;
+    next.hidden = images.length < 2;
+  }
+
+  function closeGallery() {
+    overlay.remove();
+    document.removeEventListener("keydown", keys);
+    document.body.style.overflow = previousBodyOverflow;
+  }
+
+  function keys(event) {
+    if (event.key === "Escape") closeGallery();
+    if (event.key === "ArrowLeft") move(1);
+    if (event.key === "ArrowRight") move(-1);
+  }
+
+  function move(direction) {
+    index = (index + direction + images.length) % images.length;
+    paint();
+  }
+
+  close.addEventListener("click", closeGallery);
+  previous.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeGallery();
+  });
+
+  overlay.append(image, close, previous, next, counter);
+  document.body.append(overlay);
+  document.body.style.overflow = "hidden";
+  paint();
+  document.addEventListener("keydown", keys);
+  close.focus();
 }
 
 
