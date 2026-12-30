@@ -82,16 +82,57 @@
     });
     if(!list.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد حسابات مضافة حتى الآن.";host.append(p);}
   }
+  function getOffersSection() {
+    let section = state.sections.find(item => item.type === "offers");
+    if (!section) {
+      section = state.sections[0];
+      if (!section) {
+        section = {title:"عروض العباسي",icon:"🏷️",type:"offers",text:"",items:[]};
+        state.sections.unshift(section);
+      } else {
+        section.type = "offers";
+      }
+    }
+    if (!Array.isArray(section.items)) section.items = [];
+    return section;
+  }
+  function renderOffers() {
+    const host = $("offersEditor");
+    if (!host) return;
+    host.replaceChildren();
+    const section = getOffersSection();
+    const intro = card("إعدادات صفحة العروض", "هذا القسم مستقل عن بقية الأقسام. كل عرض له صورته ووصفه ورابطه ويمكن تعديله أو حذفه وحده.");
+    intro.append(field("عنوان صفحة العروض",section.title,v=>section.title=v));
+    intro.append(field("مقدمة صفحة العروض",section.text,v=>section.text=v,{multiline:true}));
+    section.items.forEach((item,index) => {
+      const offer = card("العرض رقم "+(index+1), "تعديل هذا العرض لا يؤثر على باقي العروض.");
+      offer.append(uploadField("صورة العرض",item.image||"",v=>item.image=v));
+      offer.append(field("وصف العرض أو تفاصيله",item.text||"",v=>item.text=v,{multiline:true}));
+      offer.append(field("رابط العرض (اختياري)",item.url||"",v=>item.url=v,{dir:"ltr",placeholder:"https://"}));
+      offer.append(field("نص زر الرابط",item.label||"اعرف المزيد",v=>item.label=v));
+      offer.append(button("حذف هذا العرض",()=>{if(confirm("هل تريد حذف هذا العرض فقط؟")){section.items.splice(index,1);renderOffers();}}, "danger"));
+      host.append(offer);
+    });
+    if (!section.items.length) {
+      const empty = document.createElement("p");
+      empty.className = "help";
+      empty.textContent = "لا توجد عروض مضافة حتى الآن. اضغط إضافة عرض لبدء إضافة الصور والعروض.";
+      host.append(empty);
+    }
+    host.prepend(intro);
+    host.append(button("＋ إضافة عرض جديد",()=>{section.items.push({text:"",image:"",url:"",label:"اعرف المزيد"});renderOffers();}, "primary"));
+  }
   function renderSections() {
     const host=$("sectionsEditor");host.replaceChildren();
     state.sections.forEach((section,index)=>{
+      const isOffers = section.type === "offers" || (index === 0 && /عروض/.test(section.title||""));
       const c=card((index+1)+". "+section.title,"إعدادات مستقلة لهذا الزر. التغييرات لا تؤثر على الأقسام الأخرى.");
       const title=field("اسم الزر الظاهر للعملاء",section.title,v=>section.title=v);
       const icon=field("اللوجو أو الرمز",section.icon,v=>section.icon=v);
       const typeWrap=document.createElement("label");typeWrap.className="field";const caption=document.createElement("span");caption.textContent="نوع القسم";typeWrap.append(caption);
-      const select=document.createElement("select");TYPES.forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);});select.value=section.type;select.addEventListener("change",()=>{section.type=select.value;renderSections();});typeWrap.append(select);
+      const select=document.createElement("select");TYPES.forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);});select.value=section.type;select.addEventListener("change",()=>{section.type=select.value;renderSections();renderOffers();});typeWrap.append(select);
       c.append(title,icon,uploadField("صورة أو شعار الزر (اختياري)",section.image||"",v=>section.image=v),typeWrap);
-      c.append(field("وصف أو رسالة داخل القسم",section.text,v=>section.text=v,{multiline:true}));
+      if (!isOffers) c.append(field("وصف أو رسالة داخل القسم",section.text,v=>section.text=v,{multiline:true}));
       if(section.type==="contact"){
         c.append(uploadField("صورة / شعار القسم",section.image,v=>section.image=v));
         c.append(field("رقم واتساب أو رابط واتساب",section.whatsapp,v=>section.whatsapp=v,{dir:"ltr"}));
@@ -102,19 +143,22 @@
       } else if(section.type==="location"){
         c.append(field("رابط خرائط Google",section.url,v=>section.url=v,{dir:"ltr"}));
         c.append(button("تحديد موقعي الحالي",()=>{if(!navigator.geolocation){toast("تحديد الموقع غير متاح");return;}navigator.geolocation.getCurrentPosition(pos=>{section.url="https://www.google.com/maps?q="+pos.coords.latitude+","+pos.coords.longitude;renderSections();toast("تم تحديد الموقع؛ احفظ التعديلات");},()=>toast("اسمح للمتصفح بتحديد موقعك"),{enableHighAccuracy:true,timeout:15000});}));
-      } else if(section.type==="offers"||section.type==="custom"){
+      } else if(section.type==="custom"){
         const items=Array.isArray(section.items)?section.items:[];
         const list=document.createElement("div");list.className="nested";
         items.forEach((item,itemIndex)=>{
-          const sub=card("عنصر "+(itemIndex+1),"كل عرض مستقل ويمكن تعديله أو حذفه وحده.");
+          const sub=card("عنصر "+(itemIndex+1),"كل عنصر مستقل ويمكن تعديله أو حذفه وحده.");
           sub.append(field("النص أو الوصف",item.text||"",v=>item.text=v,{multiline:true}));
           sub.append(uploadField("الصورة",item.image||"",v=>item.image=v));
           sub.append(field("الرابط (اختياري)",item.url||"",v=>item.url=v,{dir:"ltr"}));
           sub.append(button("حذف العنصر",()=>{items.splice(itemIndex,1);renderSections();},"danger"));list.append(sub);
         });
-        c.append(list,button("إضافة صورة / عنصر",()=>{section.items.push({text:"",image:"",url:""});renderSections();},"primary"));
+        c.append(list,button("إضافة عنصر",()=>{section.items.push({text:"",image:"",url:""});renderSections();},"primary"));
       }
-      c.append(button("حذف هذا الزر",()=>requestDelete(index),"danger"));
+      if (!isOffers) c.append(button("حذف هذا الزر",()=>requestDelete(index),"danger"));
+      else {
+        const note=document.createElement("p");note.className="muted";note.textContent="إدارة محتوى العروض موجودة في القسم المستقل أعلاه.";c.append(note);
+      }
       host.append(c);
     });
   }
@@ -124,7 +168,7 @@
     $("customLine").value=state.customLine||"";
     $("deliveryMessage").value=state.deliveryMessage||"";
     $("deliveryPhone").value=state.deliveryPhone||"";
-    renderSections();renderAccounts("wallets");renderAccounts("instapay");
+    renderOffers();renderSections();renderAccounts("wallets");renderAccounts("instapay");
   }
   function requestDelete(index) {
     currentDelete=index;
@@ -147,7 +191,7 @@
     try{
       await api("/api/login",{method:"POST",body:JSON.stringify({password})});
       if(currentDelete<0||!state.sections[currentDelete])throw new Error("القسم غير موجود");
-      state.sections.splice(currentDelete,1);$("deleteDialog").close();renderSections();
+      state.sections.splice(currentDelete,1);$("deleteDialog").close();renderOffers();renderSections();
       toast("تم حذف القسم من المسودة؛ اضغط حفظ التعديلات لاعتماد الحذف");
     }catch(e){toast(e.message);}
   }
