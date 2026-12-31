@@ -1,4 +1,4 @@
-const CACHE_NAME = "alabbasiy-market-v3";
+const CACHE_NAME = "alabbasiy-market-v4";
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
