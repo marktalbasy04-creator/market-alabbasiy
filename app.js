@@ -1103,12 +1103,12 @@ function renderVodafone(host) {
 
 function renderInstapay(host) {
   const accounts = Array.isArray(siteState.instapay)
-    ? siteState.instapay.filter(a => a.ipa || a.url)
+    ? siteState.instapay.filter(account => account && account.name)
     : [];
   const card = document.createElement("div");
   card.style.cssText = "width:100%;box-sizing:border-box;margin:14px 0;padding:0;border-radius:24px;background:#f7f5fc;border:1px solid #e9e3f3;box-shadow:0 10px 28px #32145c18;overflow:hidden;direction:rtl;text-align:right;font-family:inherit;";
   const style = document.createElement("style");
-  style.textContent = ".insta-app-head{padding:20px 18px 25px;background:linear-gradient(145deg,#6f35b5,#4c168e);color:#fff}.insta-brand-row{display:flex;align-items:center;gap:12px}.insta-app-logo{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:#fff;color:#6126a2;font:bold 21px Arial;box-shadow:0 5px 14px #210b4933}.insta-app-name{font-size:19px;font-weight:900}.insta-app-sub{font-size:12px;color:#eee2ff;margin-top:4px}.insta-secure{display:inline-flex;align-items:center;gap:6px;margin-top:17px;padding:6px 10px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff18;font-size:11px}.insta-app-body{padding:17px}.insta-field-label{display:block;margin:13px 0 7px;color:#514365;font-size:13px;font-weight:800}.insta-input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #e3dbea;border-radius:13px;padding:12px;background:#fff;color:#2b1e3c;font-size:15px;font-family:inherit;outline:none}.insta-input:focus{border-color:#743db5;box-shadow:0 0 0 3px #743db51a}.insta-account-panel{padding:14px;border:1px solid #e9e1f1;border-radius:16px;background:#fff;margin-top:14px}.insta-account-caption{color:#8c8199;font-size:11px;margin-bottom:7px}.insta-account-value{color:#492079;font-size:16px;font-weight:900;overflow-wrap:anywhere;text-align:left}.insta-copy-btn{min-height:42px;padding:9px 12px;border:1px solid #e2d5ef;border-radius:12px;background:#fff;color:#642da3;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}.insta-primary-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:53px;box-sizing:border-box;border:0;border-radius:14px;background:linear-gradient(135deg,#743bb8,#4c188c);color:#fff;font-size:15px;font-weight:900;text-decoration:none;margin-top:12px;box-shadow:0 6px 14px #56218b30}.insta-note{color:#887d94;font-size:11px;line-height:1.9;text-align:center;margin:13px 2px 2px}";
+  style.textContent = ".insta-app-head{padding:20px 18px 25px;background:linear-gradient(145deg,#6f35b5,#4c168e);color:#fff}.insta-app-body{padding:17px}.insta-field-label{display:block;margin:13px 0 7px;color:#514365;font-size:13px;font-weight:800}.insta-input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #e3dbea;border-radius:13px;padding:12px;background:#fff;color:#2b1e3c;font-size:15px;font-family:inherit}.insta-primary-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;box-sizing:border-box;border:0;border-radius:14px;background:linear-gradient(135deg,#743bb8,#4c188c);color:#fff;font-size:15px;font-weight:900;text-decoration:none;margin-top:12px}.insta-copy-btn{min-height:46px;padding:9px 12px;border:1px solid #e2d5ef;border-radius:12px;background:#fff;color:#642da3;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;margin-top:12px;width:100%}.insta-note{color:#887d94;font-size:11px;line-height:1.9;text-align:center;margin:13px 2px 2px}";
   card.append(style);
   const body = document.createElement("div");
   body.className = "insta-app-body";
@@ -1130,42 +1130,24 @@ function renderInstapay(host) {
   accounts.forEach((account, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = (account.name || "الحساب") + " — " + (account.ipa || "");
+    option.textContent = account.name;
     select.append(option);
   });
-  body.append(selectLabel, select);
-  const accountPanel = document.createElement("div");
-  accountPanel.className = "insta-account-panel";
-  const accountCaption = document.createElement("div");
-  accountCaption.className = "insta-account-caption";
-  accountCaption.textContent = "عنوان الدفع";
-  const accountValue = document.createElement("div");
-  accountValue.className = "insta-account-value";
-  accountValue.dir = "ltr";
-  const copyAccount = document.createElement("button");
-  copyAccount.type = "button";
-  copyAccount.className = "insta-copy-btn";
-  copyAccount.textContent = "نسخ العنوان";
-  copyAccount.style.marginTop = "12px";
-  accountPanel.append(accountCaption, accountValue, copyAccount);
-  body.append(accountPanel);
-  const copyDetails = document.createElement("button");
-  copyDetails.type = "button";
-  copyDetails.className = "insta-copy-btn";
-  copyDetails.textContent = "نسخ بيانات التحويل";
-  copyDetails.style.cssText = "width:100%;margin-top:12px;min-height:46px";
   const open = document.createElement("a");
   open.className = "insta-primary-btn";
   open.target = "_blank";
   open.rel = "noopener noreferrer";
-  open.textContent = "فتح تطبيق InstaPay  ←";
+  open.textContent = "فتح تطبيق InstaPay";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "insta-copy-btn";
+  copy.textContent = "نسخ رابط الدفع";
   const note = document.createElement("div");
   note.className = "insta-note";
-  note.textContent = "تأكد من اسم المستفيد والمبلغ داخل تطبيق InstaPay قبل تأكيد التحويل.";
+  note.textContent = "بيانات الحساب لا تظهر هنا؛ استخدم فتح أو نسخ رابط الدفع.";
   function selected() { return accounts[Number(select.value)]; }
   function updateAccount() {
     const account = selected();
-    accountValue.textContent = account?.ipa || "لا يوجد عنوان دفع";
     let validUrl = "";
     try {
       const parsed = new URL((account?.url || "").trim());
@@ -1176,14 +1158,16 @@ function renderInstapay(host) {
       open.style.opacity = "1";
       open.style.pointerEvents = "auto";
       open.removeAttribute("aria-disabled");
+      copy.disabled = false;
     } else {
       open.removeAttribute("href");
       open.style.opacity = ".55";
       open.style.pointerEvents = "none";
       open.setAttribute("aria-disabled", "true");
+      copy.disabled = true;
     }
   }
-  async function copyText(value, successMessage) {
+  async function copyText(value) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(value);
@@ -1198,20 +1182,18 @@ function renderInstapay(host) {
         temporary.remove();
         if (!copied) throw new Error("تعذر النسخ");
       }
-      showToast(successMessage);
+      showToast("تم نسخ رابط الدفع");
     } catch {
       showToast("تعذر النسخ، حاول مرة أخرى");
     }
   }
-  copyAccount.addEventListener("click", () => copyText(selected()?.ipa || "", "تم نسخ عنوان إنستا باي"));
-  copyDetails.addEventListener("click", () => {
-    const account = selected();
-    const details = "إنستا باي\nالمستفيد: " + (account?.name || "") + "\nعنوان الدفع: " + (account?.ipa || "");
-    copyText(details, "تم نسخ بيانات التحويل");
-  });
   select.addEventListener("change", updateAccount);
+  copy.addEventListener("click", () => {
+    const account = selected();
+    if (account?.url) copyText(account.url);
+  });
   updateAccount();
-  body.append(copyDetails, open, note);
+  body.append(selectLabel, select, open, copy, note);
   card.append(body);
   host.append(card);
 }
