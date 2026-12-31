@@ -885,27 +885,96 @@ function renderVodafone(host) {
 /* إنستا باي */
 
 function renderInstapay(host) {
-  const accounts=Array.isArray(siteState.instapay)?siteState.instapay.slice(0,3):[];
-  const card=document.createElement("div");card.style.cssText="width:100%;box-sizing:border-box;margin:14px 0;padding:16px 8px;border-radius:18px;background:#fff;direction:rtl;text-align:center";
-  const heading=document.createElement("h3");heading.textContent="إنستا باي";heading.style.cssText="margin:0 0 15px;color:#552078";
-  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px";
-  const detail=document.createElement("div");detail.hidden=true;detail.style.cssText="margin:14px 6px 0;padding:14px 10px;background:#f7f3fb;border-radius:14px;text-align:right";
-  const detailName=document.createElement("strong");detailName.style.color="#552078";
-  const detailIpa=document.createElement("div");detailIpa.dir="ltr";detailIpa.style.cssText="margin:8px 0;text-align:left;font-weight:900;overflow-wrap:anywhere";
-  const copy=document.createElement("button");copy.type="button";copy.className="small-action";copy.textContent="نسخ عنوان IPA";
-  const open=document.createElement("a");open.className="action-link";open.textContent="فتح رابط InstaPay";open.target="_blank";open.rel="noopener noreferrer";
-  const hint=document.createElement("p");hint.style.cssText="font-size:12px;color:#776b82;line-height:1.8;margin:8px 0 0";hint.textContent="إذا لم يتوفر رابط دفع لهذا الحساب، انسخ عنوان IPA وافتح تطبيق InstaPay لإتمام التحويل. لا يوجد رابط عام موثوق يضمن فتح شاشة التحويل مباشرة.";
-  detail.append(detailName,detailIpa,copy,open,hint);
-  function copyValue(value){if(!value){showToast("لم يتم إعداد عنوان IPA لهذا الحساب بعد");return;}const fallback=()=>{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy");};(navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(value):Promise.resolve().then(fallback)).then(()=>showToast("تم نسخ عنوان IPA")).catch(()=>showToast("تعذر النسخ"));}
-  for(let i=0;i<3;i++){
-    const account=accounts[i]||{name:"الحساب "+(i+1),ipa:"",url:""};
-    const button=document.createElement("button");button.type="button";button.style.cssText="border:0;background:transparent;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#43205e;font:800 12px Tahoma,Arial;cursor:pointer;min-width:0";
-    const logo=document.createElement("span");logo.style.cssText="width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8c4bc5,#552078);display:grid;place-items:center;color:#fff;font:bold 15px Arial";logo.textContent="IP";
-    const name=document.createElement("span");name.textContent=account.name||("حساب "+(i+1));name.style.cssText="overflow-wrap:anywhere";
-    button.append(logo,name);button.addEventListener("click",()=>{if(!account.ipa&&!account.url){showToast("لم يتم إعداد هذا الحساب بعد");return;}detail.hidden=false;detailName.textContent=account.name||("حساب "+(i+1));detailIpa.textContent=account.ipa||"لا يوجد عنوان IPA";copy.onclick=()=>copyValue(account.ipa);if(account.url){open.href=account.url;open.hidden=false;}else{open.removeAttribute("href");open.hidden=true;}});
+  const accounts = Array.isArray(siteState.instapay)
+    ? siteState.instapay.slice(0, 3)
+    : [];
+
+  const card = document.createElement("div");
+  card.style.cssText = "width:100%;box-sizing:border-box;margin:14px 0;padding:16px 8px;border-radius:18px;background:#fff;direction:rtl;text-align:center";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "إنستا باي";
+  heading.style.cssText = "margin:0 0 15px;color:#552078";
+
+  const buttons = document.createElement("div");
+  buttons.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px";
+
+  const actions = document.createElement("div");
+  actions.hidden = true;
+  actions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 6px 0;padding:12px;background:#f7f3fb;border-radius:14px";
+
+  const open = document.createElement("a");
+  open.className = "action-link";
+  open.textContent = "فتح InstaPay";
+  open.target = "_blank";
+  open.rel = "noopener noreferrer";
+  open.style.cssText = "background:#552078;color:#fff";
+
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "small-action";
+  copy.textContent = "نسخ رابط الدفع";
+  copy.style.cssText = "border:0;background:#eee5f6;color:#552078";
+
+  const hint = document.createElement("p");
+  hint.style.cssText = "grid-column:1/-1;font-size:12px;color:#776b82;line-height:1.8;margin:4px 0 0";
+  hint.textContent = "بيانات الحساب لا تظهر هنا؛ استخدم زر فتح أو نسخ رابط الدفع.";
+
+  actions.append(open, copy, hint);
+
+  function copyValue(value) {
+    if (!value) {
+      showToast("لا يوجد رابط دفع مُعدّ لهذا الحساب");
+      return;
+    }
+    const fallback = () => {
+      const t = document.createElement("textarea");
+      t.value = value;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.append(t);
+      t.select();
+      const ok = document.execCommand("copy");
+      t.remove();
+      if (!ok) throw new Error("copy");
+    };
+    (navigator.clipboard && window.isSecureContext
+      ? navigator.clipboard.writeText(value)
+      : Promise.resolve().then(fallback)
+    ).then(() => showToast("تم نسخ رابط الدفع"))
+      .catch(() => showToast("تعذر النسخ"));
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const account = accounts[i] || { name: "الحساب " + (i + 1), ipa: "", url: "" };
+    const button = document.createElement("button");
+    button.type = "button";
+    button.style.cssText = "border:0;background:transparent;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#43205e;font:800 12px Tahoma,Arial;cursor:pointer;min-width:0";
+
+    const logo = document.createElement("span");
+    logo.style.cssText = "width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8c4bc5,#552078);display:grid;place-items:center;color:#fff;font:bold 15px Arial";
+    logo.textContent = "IP";
+
+    const name = document.createElement("span");
+    name.textContent = account.name || ("حساب " + (i + 1));
+    name.style.cssText = "overflow-wrap:anywhere";
+
+    button.append(logo, name);
+    button.addEventListener("click", () => {
+      if (!account.url) {
+        actions.hidden = true;
+        showToast("لا يوجد رابط دفع مُعدّ لهذا الحساب");
+        return;
+      }
+      open.href = account.url;
+      copy.onclick = () => copyValue(account.url);
+      actions.hidden = false;
+    });
     buttons.append(button);
   }
-  card.append(heading,buttons,detail);host.append(card);
+
+  card.append(heading, buttons, actions);
+  host.append(card);
 }
 /* أدوات لوحة التحكم */
 
