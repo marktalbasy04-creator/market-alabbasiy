@@ -22,6 +22,12 @@ const defaultState = {
   logo: "م",
   color: "#174c91",
   customLine: "",
+  line2: "",
+  line3: "معنا كل احتياجاتك بأفضل الأسعار",
+  tickerText: "",
+  tickerDirection: "rtl",
+  tickerPaused: false,
+  deliveryMessage: "",
   deliveryPhone: DEFAULT_DELIVERY_PHONE,
   sections: [
     { title: "عروض العباسي", icon: "🏷️", text: "", items: [] },
@@ -549,12 +555,17 @@ function render() {
   if ($("storeSubtitle")) $("storeSubtitle").textContent = siteState.subtitle || "";
   if ($("footerName")) $("footerName").textContent = siteState.name || "";
 
+  const hint = document.querySelector(".hint"); if (hint) hint.textContent = siteState.line3 || "";
+  const line2 = $("storeLine2"); if (line2) { line2.textContent = siteState.line2 || ""; line2.hidden = !siteState.line2; }
+  const ticker = $("storeTicker"); if (ticker) { ticker.querySelector("span").textContent = siteState.tickerText || ""; ticker.hidden = !siteState.tickerText; ticker.dataset.direction = siteState.tickerDirection || "rtl"; ticker.classList.toggle("ticker-paused", !!siteState.tickerPaused); }
   const customLine = $("customLine");
   if (customLine) {
     customLine.textContent = siteState.customLine || "";
     customLine.hidden = !siteState.customLine;
   }
 
+  if (!$("storeLine2")) { const el=document.createElement("small");el.id="storeLine2";el.hidden=true;const brand=$(".brand");if(brand)brand.insertAdjacentElement("afterend",el); }
+  if (!$("storeTicker")) { const el=document.createElement("div");el.id="storeTicker";el.hidden=true;el.innerHTML="<span></span>";const hintEl=document.querySelector(".hint");if(hintEl)hintEl.insertAdjacentElement("afterend",el); }
   const logo = $("logoMark");
   if (logo) {
     logo.innerHTML = "";
@@ -1078,6 +1089,12 @@ function renderEditors() {
     }
   }
   $("editSubtitle").value = siteState.subtitle || "";
+  $("editLine2").value = siteState.line2 || "";
+  $("editLine3").value = siteState.line3 || "";
+  $("editTickerText").value = siteState.tickerText || "";
+  $("editTickerDirection").value = siteState.tickerDirection || "rtl";
+  $("editTickerPaused").checked = !!siteState.tickerPaused;
+  $("editDeliveryMessage").value = siteState.deliveryMessage || "";
   $("editColor").value = siteState.color || "#174c91";
 
   if ($("editCustomLine")) {
@@ -1317,7 +1334,9 @@ function renderEditors() {
       }
     });
 
-    const isLocationSection = (section.title || "").trim() === "الموقع";
+    const isOwnerEditor = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
+    if (isOwnerEditor) { const imageField=document.createElement("input");imageField.placeholder="رابط صورة الحاج خالد";imageField.value=section.image||"";imageField.dataset.field="image";const whatsappField=document.createElement("input");whatsappField.placeholder="رقم واتساب أو رابط واتساب";whatsappField.value=section.whatsapp||"";whatsappField.dataset.field="whatsapp";const phoneField=document.createElement("input");phoneField.placeholder="رقم الاتصال";phoneField.value=section.phone||"";phoneField.dataset.field="phone";const ownerLabel=document.createElement("strong");ownerLabel.textContent="بيانات وصورة القسم";box.append(ownerLabel,imageField,whatsappField,phoneField); }
+    const isLocationSection = (section.title || "").trim() === "الموقع" || section.type === "location";
     if (isLocationSection) {
       const locationLabel = document.createElement("label");
       locationLabel.textContent = "رابط الموقع على خرائط Google";
@@ -1330,7 +1349,8 @@ function renderEditors() {
       locationInput.dataset.field = "url";
       locationInput.style.cssText = "width:100%;box-sizing:border-box;min-height:49px;padding:11px 12px;border:1px solid #cbd9eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;font-size:15px";
       [title, icon, type, textArea, items, fileLabel, fileInput, uploadButton].forEach(el => { el.hidden = true; });
-      box.append(locationLabel, locationInput);
+      const geoButton=document.createElement("button");geoButton.type="button";geoButton.className="small-action";geoButton.textContent="استخدم موقعي الحالي من الجهاز";geoButton.addEventListener("click",()=>{if(!navigator.geolocation){showToast("تحديد الموقع غير مدعوم");return;}geoButton.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{locationInput.value=`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;geoButton.disabled=false;showToast("تم تحديد الموقع؛ اضغط حفظ التعديلات");},()=>{geoButton.disabled=false;showToast("تعذر تحديد الموقع؛ تحقق من إذن الجهاز");},{enableHighAccuracy:true,timeout:15000});});
+      box.append(locationLabel, locationInput, geoButton);
     } else {
       box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
     }
@@ -1344,6 +1364,12 @@ function collectState() {
     name: $("editName").value.trim(),
     logo: $("editLogo").value.trim(),
     subtitle: $("editSubtitle").value.trim(),
+    line2: $("editLine2").value.trim(),
+    line3: $("editLine3").value.trim(),
+    tickerText: $("editTickerText").value.trim(),
+    tickerDirection: $("editTickerDirection").value,
+    tickerPaused: $("editTickerPaused").checked,
+    deliveryMessage: $("editDeliveryMessage").value.trim(),
     color: $("editColor").value,
     customLine: $("editCustomLine")
       ? $("editCustomLine").value.trim()
@@ -1412,7 +1438,10 @@ function collectState() {
       icon: get("icon").value.trim(),
       type: get("type").value,
       text: get("text").value.trim(),
-      items
+      items,
+      image: get("image")?.value.trim() || "",
+      whatsapp: get("whatsapp")?.value.trim() || "",
+      phone: get("phone")?.value.trim() || ""
     };
     if (sectionTitle === "الموقع") {
       const locationUrl = (get("url")?.value || "").trim();
@@ -1522,19 +1551,32 @@ async function logout() {
   }
 }
 
+function ensureInlineAdminUI() {
+  if ($("inlineAdminUI")) return;
+  const style=document.createElement("style");style.id="inline-admin-styles";
+  style.textContent=`#adminGear{position:absolute;top:12px;right:12px;z-index:5;width:38px;height:38px;border:1px solid #ffffff70;border-radius:50%;background:#ffffff20;color:#fff;font-size:19px;cursor:pointer}
+  #storeLine2{display:block;margin:8px auto 0;font-size:15px;font-weight:700;color:#fff}#storeLine2[hidden],#storeTicker[hidden]{display:none}
+  #storeTicker{max-width:100%;overflow:hidden;margin:10px auto 0;padding:8px 12px;background:#fff5cf;color:#4b3100;border-radius:20px;font-weight:800;white-space:nowrap}#storeTicker span{display:inline-block;min-width:100%;animation:storeTickerMove 18s linear infinite}#storeTicker[data-direction="ltr"] span{animation-direction:reverse}#storeTicker.ticker-paused span{animation-play-state:paused}@keyframes storeTickerMove{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+  #inlineAdminUI dialog{border:0;border-radius:18px;width:min(96vw,760px);max-height:92vh;padding:0;box-shadow:0 20px 70px #001b3d66}#inlineAdminUI dialog::backdrop{background:#061a36bb}#inlineAdminUI .admin-card{padding:18px;overflow:auto;max-height:90vh;display:grid;gap:12px}#inlineAdminUI .field{display:grid;gap:6px}#inlineAdminUI .field>label{font-size:13px;font-weight:800}#inlineAdminUI input:not([type=checkbox]),#inlineAdminUI textarea,#inlineAdminUI select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cad8e8;border-radius:10px;font:inherit;background:#fff}#inlineAdminUI button{font:inherit}#inlineAdminUI .admin-actions{display:flex;gap:8px;flex-wrap:wrap}#inlineAdminUI .admin-actions button{flex:1;min-height:44px;border:0;border-radius:10px;padding:10px;background:#174c91;color:#fff;font-weight:800}#inlineAdminUI .admin-actions .secondary{background:#eaf2fc;color:#174c91}#inlineAdminUI h2,#inlineAdminUI h3{margin:4px 0;color:#174c91}`;
+  const host=document.createElement("div");host.id="inlineAdminUI";
+  host.innerHTML=`<button id="adminGear" type="button" aria-label="دخول الإدارة" title="دخول الإدارة">⚙</button>
+  <dialog id="loginDialog"><form id="loginForm" class="admin-card"><h2>دخول الإدارة</h2><label class="field"><label for="loginPassword">كلمة مرور الإدارة</label><input id="loginPassword" type="password" required autocomplete="current-password"></label><p id="loginError" class="error"></p><div class="admin-actions"><button type="submit">دخول</button><button type="button" class="secondary" id="cancelLogin">إلغاء</button></div></form></dialog>
+  <dialog id="adminDialog"><form id="adminForm" class="admin-card"><h2>إدارة العباسي ماركت</h2><h3>بيانات رأس الصفحة</h3>
+  <label class="field"><label for="editName">اسم المتجر</label><input id="editName"></label><label class="field"><label for="editLogo">الشعار أو رابط الصورة</label><input id="editLogo"><img id="storeLogoPreview" hidden style="width:76px;height:76px;object-fit:contain"></label>
+  <label class="field"><label for="editLogoFile">اختيار صورة الشعار</label><input id="editLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="uploadStoreLogo" class="secondary">رفع صورة الشعار</button></label>
+  <label class="field"><label for="editSubtitle">السطر الأول تحت الاسم</label><input id="editSubtitle"></label><label class="field"><label for="editLine2">السطر الثاني (اختياري)</label><input id="editLine2"></label><label class="field"><label for="editLine3">السطر الثالث</label><input id="editLine3"></label>
+  <label class="field"><label for="editTickerText">الشريط المتحرك (كل رسالة في سطر)</label><textarea id="editTickerText" rows="3"></textarea></label><label class="field"><label for="editTickerDirection">اتجاه الشريط</label><select id="editTickerDirection"><option value="rtl">من اليمين إلى اليسار</option><option value="ltr">من اليسار إلى اليمين</option></select></label><label><input id="editTickerPaused" type="checkbox"> إيقاف حركة الشريط</label>
+  <label class="field"><label for="editColor">لون الأزرار</label><input id="editColor" type="color"></label><label class="field"><label for="editCustomLine">نص إضافي أسفل الأقسام</label><textarea id="editCustomLine" rows="2"></textarea></label>
+  <h3>بيانات الدليفري</h3><label class="field"><label for="editDeliveryPhone">رقم الدليفري</label><input id="editDeliveryPhone" type="tel" inputmode="numeric" maxlength="11"></label><label class="field"><label for="editDeliveryMessage">رسالة واتساب الجاهزة</label><textarea id="editDeliveryMessage" rows="2"></textarea></label>
+  <h3>المحافظ الثلاث</h3><p>كل سطر: اسم المحفظة | رقم الموبايل</p><textarea id="editWallets" rows="4"></textarea><h3>حسابات InstaPay الثلاثة</h3><p>كل سطر: الاسم | IPA | رابط رسمي (اختياري)</p><textarea id="editInstapay" rows="4"></textarea>
+  <h3>الأقسام والمنتجات والعروض</h3><div id="buttonEditors" class="button-editors"></div><h3>تغيير كلمة مرور الإدارة</h3><label class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="6"></label><button id="changePasswordButton" type="button" class="secondary">تغيير كلمة المرور</button>
+  <div class="admin-actions"><button type="submit">حفظ كل التعديلات</button><button type="button" class="secondary" id="logoutButton">خروج من وضع التحكم</button></div></form></dialog>`;
+  document.body.append(host);
+  $("adminGear").addEventListener("click",()=>{if(isAdmin){renderEditors();openDialog("adminDialog");}else{if($("loginError"))$("loginError").textContent="";openDialog("loginDialog");}});
+  $("cancelLogin").addEventListener("click",()=>closeDialog("loginDialog"));
+}
 function setupEvents() {
-  // لا نعرض أي زر لوحة تحكم في صفحة العملاء أو صفحة الحاج خالد.
-  // دخول الإدارة متاح من الرابط المستقل /admin/?panel=1 فقط.
-  if (document.body.dataset.page === "admin" && (location.pathname === "/admin/" || location.pathname === "/admin") && new URLSearchParams(location.search).get("panel") === "1") {
-    if (isAdmin) {
-      renderEditors();
-      openDialog("adminDialog");
-    } else {
-      if ($("loginError")) $("loginError").textContent = "";
-      openDialog("loginDialog");
-    }
-  }
-
+  ensureInlineAdminUI();
   $("loginForm")?.addEventListener("submit", login);
 
   $("adminForm")?.addEventListener("submit", event => {
