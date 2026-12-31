@@ -61,7 +61,7 @@
       const f=file.files?.[0]; if(!f)return;
       if(f.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}
       const reader=new FileReader();
-      reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});url.value=result.url;onChange(result.url);preview.src=result.url;preview.hidden=false;toast("تم رفع الصورة");}catch(e){toast(e.message);}};
+      reader.onload=async()=>{try{if(SANDBOX){url.value=reader.result;onChange(reader.result);preview.src=reader.result;preview.hidden=false;toast("تم حفظ الصورة داخل تجربة الإدارة فقط");return;}const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});url.value=result.url;onChange(result.url);preview.src=result.url;preview.hidden=false;toast("تم رفع الصورة");}catch(e){toast(e.message);}};
       reader.readAsDataURL(f);
     });
     url.addEventListener("input",()=>{preview.src=url.value;preview.hidden=!url.value;});
@@ -157,11 +157,11 @@
     $("addSection").addEventListener("click",()=>{state.sections.push({title:"قسم جديد",icon:"⭐",type:"custom",text:"",items:[]});renderSections();});
     $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:""});renderAccounts("wallets");});
     $("addInstapay").addEventListener("click",()=>{state.instapay.push({name:"",ipa:"",url:""});renderAccounts("instapay");});
-    $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});
+    $("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files?.[0];if(!file)return;if(file.size>4*1024*1024){toast("الصورة أكبر من 4 ميجابايت");return;}const reader=new FileReader();reader.onload=async()=>{try{if(SANDBOX){$("editLogo").value=reader.result;toast("تم تحميل الشعار داخل التجربة فقط؛ اضغط حفظ التعديلات");return;}const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:reader.result})});$("editLogo").value=result.url;toast("تم رفع شعار الشركة؛ اضغط حفظ التعديلات");}catch(err){toast(err.message);}};reader.readAsDataURL(file);});
     $("saveButton").addEventListener("click",saveAll);
     $("confirmDelete").addEventListener("click",confirmDelete);
     $("cancelDelete").addEventListener("click",()=>$("deleteDialog").close());
-    $("logoutButton").addEventListener("click",async()=>{await fetch("/api/logout",{method:"POST"});location.reload();});
+    $("logoutButton").addEventListener("click",async()=>{if(!SANDBOX) await fetch("/api/logout",{method:"POST"});location.reload();});
     // The admin URL itself is the entry point; always prompt for admin login.
     $("loginDialog").showModal();
   }
