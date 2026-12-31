@@ -173,6 +173,10 @@ function normalizeState(state) {
       }))
       .filter(a => a.name || a.ipa || a.url);
   }
+  result.instapay = result.instapay.slice(0, 3);
+  while (result.instapay.length < 3) {
+    result.instapay.push({ name: "الحساب " + ["الأول", "الثاني", "الثالث"][result.instapay.length], ipa: "", url: "" });
+  }
 
   return result;
 }
@@ -1320,6 +1324,12 @@ function collectState() {
       };
     })
     .filter(a => a.name || a.ipa || a.url);
+  if (updated.instapay.length !== 3) {
+    throw new Error("يجب إعداد ثلاثة حسابات InstaPay (يمكن ترك IPA فارغاً مؤقتاً)");
+  }
+  if (updated.wallets.length !== 3) {
+    throw new Error("يجب الاحتفاظ بثلاث محافظ Vodafone Cash");
+  }
 
   updated.sections = [];
 
