@@ -1,0 +1,76 @@
+name: Build Windows desktop installers
+
+on:
+  push:
+    branches:
+      - desktop-apps-win7-win11
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.app }} / ${{ matrix.arch }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer, admin]
+        arch: [win32, win64]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+          cache-dependency-path: desktop-apps/${{ matrix.app }}/package.json
+
+      - name: Install dependencies
+        working-directory: desktop-apps/${{ matrix.app }}
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer
+        working-directory: desktop-apps/${{ matrix.app }}
+        run: npm run build:${{ matrix.arch }}
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-${{ matrix.arch }}-installer
+          path: desktop-apps/${{ matrix.app }}/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish installer release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all installers
+        uses: actions/download-artifact@v4
+        with:
+          path: installers
+          pattern: "*-installer"
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-build-${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          name: "برامج العباسي ماركت للويندوز"
+          body: |
+            ملفات تثبيت برنامج العملاء وبرنامج الإدارة.
+            - win32 = Windows 32-bit (x86)
+            - win64 = Windows 64-bit (x64)
+            يتطلب التشغيل اتصالاً بالإنترنت.
+          files: installers/*.exe
+          fail_on_unmatched_files: true
+          make_latest: true
