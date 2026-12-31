@@ -735,16 +735,10 @@ function renderVodafone(host) {
   const walletLabel = document.createElement("label");
   walletLabel.textContent = "اختر اسم صاحب المحفظة";
 
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", "اختيار محفظة فودافون كاش");
-  select.style.cssText = "width:100%;min-height:52px;padding:10px;border:1px solid #e6caca;border-radius:13px;background:#fff;font-size:16px;margin:8px 0 12px";
-
-  wallets.forEach((wallet, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = wallet.name;
-    select.append(option);
-  });
+  const walletButtons = document.createElement("div");
+  walletButtons.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px";
+  let selectedWalletIndex = 0;
+  wallets.slice(0,3).forEach((wallet,index)=>{const button=document.createElement("button");button.type="button";button.textContent=wallet.name||("محفظة "+(index+1));button.style.cssText="min-height:46px;padding:7px;border:1px solid #e6caca;border-radius:11px;background:#fff;color:#a51d2c;font-weight:800;cursor:pointer";button.addEventListener("click",()=>{selectedWalletIndex=index;updateWallet();});walletButtons.append(button);});
 
   const numberBox = document.createElement("div");
   numberBox.style.cssText = "padding:12px 14px;margin-bottom:15px;border-radius:13px;background:#fff;border:1px solid #f0dddd";
@@ -785,7 +779,7 @@ function renderVodafone(host) {
   note.style.cssText = "margin:5px 0 0;color:#777f8d;font-size:12px;line-height:1.9;text-align:center";
 
   function selectedWallet() {
-    return wallets[Number(select.value)];
+    return wallets[selectedWalletIndex];
   }
 
   function getTransferCode() {
@@ -814,11 +808,11 @@ function renderVodafone(host) {
 
   function updateWallet() {
     numberValue.textContent = selectedWallet()?.number || "";
+    Array.from(walletButtons.children).forEach((button,index)=>{button.style.background=index===selectedWalletIndex?"#c82032":"#fff";button.style.color=index===selectedWalletIndex?"#fff":"#a51d2c";});
     dialButton.removeAttribute("href");
     dialButton.style.opacity = ".65";
   }
 
-  select.addEventListener("change", updateWallet);
   amount.addEventListener("input", () => {
     dialButton.removeAttribute("href");
     dialButton.style.opacity = ".65";
@@ -868,7 +862,7 @@ function renderVodafone(host) {
     card.append(heading, empty);
   } else {
     card.append(
-      heading, description, walletLabel, select, numberBox,
+      heading, description, walletLabel, walletButtons, numberBox,
       amountLabel, amount, copyButton, dialButton, note
     );
   }
