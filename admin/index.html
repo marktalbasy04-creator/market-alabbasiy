@@ -1,14 +1,114 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0755b5"><title>إدارة العباسي ماركت</title><link rel="stylesheet" href="/styles.css"><style>
-body{margin:0;background:#f2f6fc;font-family:Arial,Tahoma,sans-serif;color:#17324f}.top{background:linear-gradient(135deg,#06377f,#0756b5);color:white;padding:22px 16px;text-align:center}.wrap{max-width:850px;margin:auto;padding:16px 12px 100px}.card{background:white;border:1px solid #dce6f2;border-radius:17px;padding:16px;margin:14px 0;box-shadow:0 5px 18px #14325a0c}.card h3{margin:0 0 8px;color:#10457f}.muted{color:#718096;font-size:13px;line-height:1.7}.field{display:block;margin:12px 0}.field span{display:block;font-weight:700;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd8e8;border-radius:11px;font:inherit;background:#fff}.field input[type=file]{margin-top:8px}.preview{display:block;width:105px;height:105px;object-fit:contain;margin-top:8px;border-radius:12px;background:#f4f7fb}.primary,.secondary,.danger{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer;margin:4px}.primary{background:#0756b5;color:#fff}.secondary{background:#e7eef8;color:#174477}.danger{background:#fff0f0;color:#b42332}.row{display:flex;gap:8px;flex-wrap:wrap}.nested{padding-right:12px;border-right:3px solid #e2eaf5}.actions{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(10px);padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:5;border-top:1px solid #dce6f2}.actions button{flex:1;max-width:260px}.dialog{border:0;border-radius:18px;width:min(420px,calc(100% - 30px));padding:20px;box-shadow:0 20px 70px #001b3d55}.dialog::backdrop{background:#061a36bb}#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#17324f;color:white;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;z-index:20}#toast.show{opacity:1}.section-title{margin-top:28px;color:#06377f}.help{background:#edf5ff;border-radius:12px;padding:12px;color:#34516f;font-size:13px;line-height:1.8}
-</style></head><body><header class="top"><h2>لوحة تحكم العباسي ماركت</h2><p>إدارة مرنة للأقسام والبيانات بدون أعداد ثابتة</p></header>
-<div class="wrap" id="adminApp" hidden>
-<section class="card"><h3>بيانات الشركة</h3><label class="field"><span>اسم الشركة</span><input id="editName"></label><label class="field"><span>الشعار أو رابط الصورة</span><input id="editLogo"></label><label class="field"><span>رفع صورة الشعار من الجهاز</span><input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="field"><span>السطر أسفل الاسم</span><input id="editSubtitle"></label><label class="field"><span>لون الأزرار</span><input id="editColor" type="color"></label><label class="field"><span>نص إضافي أسفل الأزرار</span><textarea id="customLine" rows="2"></textarea></label></section>
-<h3 class="section-title">الأقسام والأزرار</h3><p class="help">أضف عدد الأقسام الذي تحتاجه، واختر وظيفة كل قسم. كل قسم له اسمه وشعاره وبياناته المستقلة.</p><div id="sectionsEditor"></div><button class="primary" id="addSection">＋ إضافة قسم جديد</button>
-<h3 class="section-title">إعدادات الدليفري</h3><section class="card"><label class="field"><span>رقم الدليفري</span><input id="deliveryPhone" dir="ltr"></label><label class="field"><span>رسالة واتساب الجاهزة للعميل</span><textarea id="deliveryMessage" rows="3"></textarea></label></section>
-<h3 class="section-title">فودافون كاش</h3><div id="walletEditors"></div><button class="primary" id="addWallet">＋ إضافة محفظة</button>
-<h3 class="section-title">إنستا باي</h3><div id="instaEditors"></div><button class="primary" id="addInstapay">＋ إضافة حساب</button><p class="muted" id="saveStatus"></p></div>
-<div class="actions"><button class="primary" id="saveButton">حفظ كل التعديلات</button><button class="secondary" id="logoutButton">تسجيل الخروج</button></div><div id="toast" role="status"></div>
-<dialog class="dialog" id="loginDialog"><form id="loginForm"><h3>دخول الإدارة</h3><label class="field"><span>كلمة مرور الإدارة</span><input id="loginPassword" type="password" required autocomplete="current-password"></label><p id="loginError" style="color:#b42332"></p><button class="primary" type="submit">دخول</button></form></dialog>
-<dialog class="dialog" id="deleteDialog"><h3>تأكيد حذف القسم</h3><p>هل أنت متأكد من حذف: <strong id="deleteTarget"></strong>؟</p><label class="field"><span>أدخل كلمة مرور الإدارة للتأكيد</span><input id="deletePassword" type="password" required></label><div class="row"><button class="danger" id="confirmDelete" type="button">تأكيد الحذف</button><button class="secondary" id="cancelDelete" type="button">إلغاء</button></div></dialog>
-<script src="/admin/admin-v2.js" defer></script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0755b5">
+  <title>إدارة العباسي ماركت</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body{min-height:100vh;padding-bottom:86px}
+    .admin-hero{min-height:0;padding:24px 14px 30px}
+    .admin-hero .brand{cursor:default}
+    .admin-hero .brand strong{font-size:clamp(23px,5vw,36px)}
+    .admin-hero .brand-subtitle{display:block;margin:9px auto 0;color:#ffcf25;font-size:15px;font-weight:700}
+    .admin-wrap{max-width:850px;margin:25px auto;padding:0 13px 30px}
+    .admin-card{background:linear-gradient(160deg,#fff,#f7faff);border:1px solid #dce7f8;border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:var(--open-shadow)}
+    .admin-card h3,.section-title{margin:0 0 12px;color:#0756b5;font-size:19px;font-weight:900}
+    .section-title{margin-top:26px}
+    .muted{color:#64748b;font-size:13px;line-height:1.8}
+    .help{background:linear-gradient(145deg,#fff7cf,#ffedac);border:1px solid #ffda6b;border-radius:16px;padding:13px 15px;color:#684800;font-size:13px;line-height:1.9}
+    .field{display:grid;gap:7px;margin:13px 0}
+    .field span{font-size:13px;font-weight:900;color:#174c91}
+    .field input,.field textarea,.field select{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid #cad8e8;border-radius:12px;font:inherit;background:#fff;color:#172b45;outline:none}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:#3785d5;box-shadow:0 0 0 3px #0756b51a}
+    .field input[type=color]{height:48px;padding:5px}
+    .field input[type=file]{padding:9px}
+    .preview{display:block;width:105px;height:105px;object-fit:contain;margin-top:8px;border-radius:15px;background:#f4f7fb;border:1px solid #dce7f8}
+    .primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:900;cursor:pointer;margin:4px;transition:transform .18s ease,filter .18s ease}
+    .primary{background:linear-gradient(145deg,#176bc4,#06377f);color:#fff;box-shadow:0 5px 12px #0756b52b}
+    .secondary{background:linear-gradient(145deg,#eef5ff,#e0ecfc);color:#174c91;border:1px solid #d8e5f5}
+    .danger{background:#fff0f0;color:#b42332;border:1px solid #ffd6d6}
+    .primary:active,.secondary:active,.danger:active{transform:scale(.97)}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .nested{padding-right:12px;border-right:3px solid #d5e5fa}
+    .actions{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:5;border-top:1px solid #dce6f2}
+    .actions button{flex:1;max-width:280px;margin:0}
+    .dialog{border:1px solid #dce7f8;border-radius:20px;width:min(94vw,460px);padding:22px;box-shadow:0 20px 70px #001b3d55;color:#17324f}
+    .dialog::backdrop{background:#061a36bb;backdrop-filter:blur(3px)}
+    .dialog h3{margin:0 0 12px;color:#0756b5}
+    #toast{position:fixed;bottom:82px;left:50%;transform:translate(-50%,12px);background:#123b70;color:white;padding:12px 18px;border-radius:13px;opacity:0;pointer-events:none;z-index:20;max-width:90%;text-align:center;transition:.2s}
+    #toast.show{opacity:1;transform:translate(-50%,0)}
+    .edit-section,.card{background:linear-gradient(160deg,#fff,#f7faff);border:1px solid #dce7f8;border-radius:18px;padding:15px;margin:13px 0;box-shadow:0 6px 16px #123b7010}
+    .edit-section h4,.card h3{color:#174c91}
+    .admin-wrap[hidden]{display:none!important}
+    @media(max-width:480px){
+      .admin-hero{padding:20px 10px 24px}
+      .admin-hero .logo{width:65px;height:65px;min-width:65px;border-radius:18px}
+      .admin-wrap{padding:0 10px 25px;margin-top:20px}
+      .admin-card{padding:15px 12px;border-radius:17px}
+      .section-title{font-size:17px;margin-top:23px}
+      .actions{gap:6px;padding-left:9px;padding-right:9px}
+      .actions button{padding:11px 8px;font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero admin-hero">
+    <div class="brand" aria-label="العباسي ماركت">
+      <span class="logo">م</span>
+      <span class="brand-text"><strong>لوحة تحكم العباسي ماركت</strong></span>
+    </div>
+    <small class="brand-subtitle">إدارة المتجر والأقسام والبيانات</small>
+  </header>
+
+  <main class="admin-wrap container" id="adminApp" hidden>
+    <section class="admin-card">
+      <h3>بيانات الشركة</h3>
+      <label class="field"><span>اسم الشركة</span><input id="editName"></label>
+      <label class="field"><span>الشعار أو رابط الصورة</span><input id="editLogo"></label>
+      <label class="field"><span>رفع صورة الشعار من الجهاز</span><input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="field"><span>السطر أسفل الاسم</span><input id="editSubtitle"></label>
+      <label class="field"><span>لون الأزرار</span><input id="editColor" type="color"></label>
+      <label class="field"><span>نص إضافي أسفل الأزرار</span><textarea id="customLine" rows="2"></textarea></label>
+    </section>
+    <h3 class="section-title">الأقسام والأزرار</h3>
+    <p class="help">أضف عدد الأقسام الذي تحتاجه، واختر وظيفة كل قسم. كل قسم له اسمه وشعاره وبياناته المستقلة.</p>
+    <div id="sectionsEditor"></div>
+    <button class="primary" id="addSection">＋ إضافة قسم جديد</button>
+    <h3 class="section-title">إعدادات الدليفري</h3>
+    <section class="admin-card">
+      <label class="field"><span>رقم الدليفري</span><input id="deliveryPhone" dir="ltr"></label>
+      <label class="field"><span>رسالة واتساب الجاهزة للعميل</span><textarea id="deliveryMessage" rows="3"></textarea></label>
+    </section>
+    <h3 class="section-title">فودافون كاش</h3>
+    <div id="walletEditors"></div>
+    <button class="primary" id="addWallet">＋ إضافة محفظة</button>
+    <h3 class="section-title">إنستا باي</h3>
+    <div id="instaEditors"></div>
+    <button class="primary" id="addInstapay">＋ إضافة حساب</button>
+    <p class="muted" id="saveStatus"></p>
+  </main>
+
+  <div class="actions">
+    <button class="primary" id="saveButton">حفظ كل التعديلات</button>
+    <button class="secondary" id="logoutButton">تسجيل الخروج</button>
+  </div>
+  <div id="toast" role="status"></div>
+  <dialog class="dialog" id="loginDialog">
+    <form id="loginForm">
+      <h3>دخول الإدارة</h3>
+      <label class="field"><span>كلمة مرور الإدارة</span><input id="loginPassword" type="password" required autocomplete="current-password"></label>
+      <p id="loginError" style="color:#b42332"></p>
+      <button class="primary" type="submit">دخول</button>
+    </form>
+  </dialog>
+  <dialog class="dialog" id="deleteDialog">
+    <h3>تأكيد حذف القسم</h3>
+    <p>هل أنت متأكد من حذف: <strong id="deleteTarget"></strong>؟</p>
+    <label class="field"><span>أدخل كلمة مرور الإدارة للتأكيد</span><input id="deletePassword" type="password" required></label>
+    <div class="row"><button class="danger" id="confirmDelete" type="button">تأكيد الحذف</button><button class="secondary" id="cancelDelete" type="button">إلغاء</button></div>
+  </dialog>
+  <script src="/admin/admin-v2.js" defer></script>
+</body>
+</html>
