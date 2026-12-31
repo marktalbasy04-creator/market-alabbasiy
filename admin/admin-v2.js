@@ -82,6 +82,18 @@
     });
     if(!list.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد حسابات مضافة حتى الآن.";host.append(p);}
   }
+  async function uploadOfferImage(file) {
+    if(!file.type.match(/^image\/(jpeg|png|webp)$/)) throw new Error("الصيغ المسموحة JPG وPNG وWEBP");
+    if(file.size>4*1024*1024) throw new Error("الصورة أكبر من 4 ميجابايت");
+    const dataUrl=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(new Error("تعذر قراءة الصورة"));
+      reader.readAsDataURL(file);
+    });
+    const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image:dataUrl})});
+    return result.url;
+  }
   function renderSections() {
     const host=$("sectionsEditor");host.replaceChildren();
     state.sections.forEach((section,index)=>{
@@ -102,11 +114,53 @@
       } else if(section.type==="location"){
         c.append(field("رابط خرائط Google",section.url,v=>section.url=v,{dir:"ltr"}));
         c.append(button("تحديد موقعي الحالي",()=>{if(!navigator.geolocation){toast("تحديد الموقع غير متاح");return;}navigator.geolocation.getCurrentPosition(pos=>{section.url="https://www.google.com/maps?q="+pos.coords.latitude+","+pos.coords.longitude;renderSections();toast("تم تحديد الموقع؛ احفظ التعديلات");},()=>toast("اسمح للمتصفح بتحديد موقعك"),{enableHighAccuracy:true,timeout:15000});}));
-      } else if(section.type==="offers"||section.type==="custom"){
+      } else if(section.type==="offers"){
+        const items=Array.isArray(section.items)?section.items:[];
+        const list=document.createElement("div");list.className="nested";
+        list.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px";
+        items.forEach((item,itemIndex)=>{
+          const sub=card("صورة العرض "+(itemIndex+1),"");
+          if(item.image){
+            const preview=document.createElement("img");preview.src=item.image;preview.alt="صورة العرض "+(itemIndex+1);
+            preview.style.cssText="display:block;width:100%;max-height:260px;object-fit:contain;background:#f4f7fb;border-radius:12px;margin:8px auto";
+            sub.append(preview);
+          } else {
+            const empty=document.createElement("p");empty.className="muted";empty.textContent="لم يتم اختيار صورة لهذا العرض";sub.append(empty);
+          }
+          const editFile=document.createElement("input");editFile.type="file";editFile.accept="image/jpeg,image/png,image/webp";editFile.hidden=true;
+          editFile.addEventListener("change",async()=>{
+            const file=editFile.files?.[0];if(!file)return;
+            try{
+              const url=await uploadOfferImage(file);
+              item.image=url;item.text="";renderSections();await saveAll();
+              toast("تم تعديل صورة العرض ونشرها");
+            }catch(error){toast(error.message);}
+          });
+          sub.append(editFile);
+          sub.append(button("تعديل الصورة",()=>editFile.click(),"secondary"));
+          sub.append(button("حذف الصورة",async()=>{
+            if(!confirm("هل تريد حذف صورة هذا العرض؟"))return;
+            items.splice(itemIndex,1);renderSections();await saveAll();
+            toast("تم حذف صورة العرض");
+          },"danger"));
+          list.append(sub);
+        });
+        const addFile=document.createElement("input");addFile.type="file";addFile.accept="image/jpeg,image/png,image/webp";addFile.hidden=true;
+        addFile.addEventListener("change",async()=>{
+          const file=addFile.files?.[0];if(!file)return;
+          try{
+            const url=await uploadOfferImage(file);
+            section.items.push({text:"",image:url,url:""});
+            renderSections();await saveAll();
+            toast("تمت إضافة الصورة ونشرها على صفحة العروض");
+          }catch(error){toast(error.message);}
+        });
+        c.append(list,addFile,button("＋ إضافة صورة عرض",()=>addFile.click(),"primary"));
+      } else if(section.type==="custom"){
         const items=Array.isArray(section.items)?section.items:[];
         const list=document.createElement("div");list.className="nested";
         items.forEach((item,itemIndex)=>{
-          const sub=card("عنصر "+(itemIndex+1),"كل عرض مستقل ويمكن تعديله أو حذفه وحده.");
+          const sub=card("عنصر "+(itemIndex+1),"كل عنصر مستقل ويمكن تعديله أو حذفه وحده.");
           sub.append(field("النص أو الوصف",item.text||"",v=>item.text=v,{multiline:true}));
           sub.append(uploadField("الصورة",item.image||"",v=>item.image=v));
           sub.append(field("الرابط (اختياري)",item.url||"",v=>item.url=v,{dir:"ltr"}));
