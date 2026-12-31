@@ -1157,7 +1157,7 @@ function renderEditors() {
 
     const type = document.createElement("select");
     type.innerHTML =
-      '<option value="">قسم عادي</option><option value="delivery">دليفري</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
+      '<option value="">قسم عادي</option><option value="offers">عروض</option><option value="contact">صفحة الحاج خالد العباسي</option><option value="delivery">دليفري</option><option value="location">الموقع</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option><option value="custom">قسم مخصص</option>';
     type.value = section.type || "";
     type.dataset.field = "type";
 
