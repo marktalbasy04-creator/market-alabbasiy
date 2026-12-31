@@ -1,5 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const SANDBOX = new URLSearchParams(location.search).get("sandbox") === "1";
+  const SANDBOX_KEY = "alabbasiy_admin_sandbox_state_v1";
   const api = async (url, options={}) => {
     const response = await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
     const data = await response.json().catch(()=>({}));
@@ -137,23 +139,23 @@
       state.logo=$("editLogo").value.trim();state.color=$("editColor").value;
       state.customLine=$("customLine").value;state.deliveryMessage=$("deliveryMessage").value;
       state.deliveryPhone=$("deliveryPhone").value.trim();
-      await api("/api/admin/state",{method:"PUT",body:JSON.stringify({state})});
-      toast("تم حفظ الإعدادات بنجاح");$("saveStatus").textContent="آخر حفظ: "+new Date().toLocaleString("ar-EG");
+      if(SANDBOX){localStorage.setItem(SANDBOX_KEY,JSON.stringify(state));}
+      else {await api("/api/admin/state",{method:"PUT",body:JSON.stringify({state})});}
+      toast(SANDBOX?"تم حفظ التعديلات على هذا الجهاز فقط":"تم حفظ الإعدادات بنجاح");$("saveStatus").textContent="آخر حفظ: "+new Date().toLocaleString("ar-EG");
     }catch(e){toast(e.message);}
   }
   async function confirmDelete() {
     const password=$("deletePassword").value;
     if(!password){toast("أدخل كلمة مرور التأكيد");return;}
     try{
-      await api("/api/login",{method:"POST",body:JSON.stringify({password})});
+      if(!SANDBOX) await api("/api/login",{method:"POST",body:JSON.stringify({password})});
       if(currentDelete<0||!state.sections[currentDelete])throw new Error("القسم غير موجود");
       state.sections.splice(currentDelete,1);$("deleteDialog").close();renderSections();
       toast("تم حذف القسم من المسودة؛ اضغط حفظ التعديلات لاعتماد الحذف");
     }catch(e){toast(e.message);}
   }
   async function init() {
-    try{await api("/api/state");}catch{}
-    $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("loginPassword").value})});$("loginDialog").close();state=normalize((await api("/api/state")).state);$("adminApp").hidden=false;render();}catch(err){$("loginError").textContent=err.message;}});
+    $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{if(SANDBOX){const saved=localStorage.getItem(SANDBOX_KEY);state=normalize(saved?JSON.parse(saved):defaults);$("loginDialog").close();$("adminApp").hidden=false;const note=document.createElement("p");note.className="help";note.textContent="وضع تجربة معزول: الحفظ والصور على هذا الجهاز فقط، ولا يتم الاتصال بقاعدة بيانات العملاء أو تخزين الصور المنشور."; $("adminApp").prepend(note);render();return;}await api("/api/login",{method:"POST",body:JSON.stringify({password:$("loginPassword").value})});$("loginDialog").close();state=normalize((await api("/api/state")).state);$("adminApp").hidden=false;render();}catch(err){$("loginError").textContent=err.message;}});
     $("addSection").addEventListener("click",()=>{state.sections.push({title:"قسم جديد",icon:"⭐",type:"custom",text:"",items:[]});renderSections();});
     $("addWallet").addEventListener("click",()=>{state.wallets.push({name:"",number:""});renderAccounts("wallets");});
     $("addInstapay").addEventListener("click",()=>{state.instapay.push({name:"",ipa:"",url:""});renderAccounts("instapay");});
