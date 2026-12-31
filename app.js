@@ -279,9 +279,9 @@ function closeSectionPage(fromPopState = false) {
 }
 
 function setupSectionPageHistory() {
-  window.addEventListener("popstate", () => {
-    // خطوة الرجوع التي أضفناها عند فتح القسم تعيد المستخدم للصفحة الرئيسية.
-    if (sectionPageHistoryActive) {
+  window.addEventListener("popstate", event => {
+    // الرجوع من عارض الصورة يبقي القسم مفتوحاً؛ الرجوع التالي يغلق القسم.
+    if (sectionPageHistoryActive && !(event.state && event.state.abbasiySectionPage === true)) {
       closeSectionPage(true);
     }
   });
@@ -403,33 +403,43 @@ function renderOwnerContact(host, section) {
   }
   card.append(photo,name,actions); host.append(card);
 }
-function openImageGallery(images, startIndex) {
-  if (!images.length) return;
-  let index = startIndex;
-  const overlay = document.createElement("div");
-  overlay.style.cssText = "position:fixed;inset:0;z-index:100100;background:#07111eee;display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;";
-  const image = document.createElement("img");
-  image.style.cssText = "max-width:94vw;max-height:82vh;object-fit:contain;border-radius:10px;";
-  const close = document.createElement("button");
-  close.textContent = "×"; close.setAttribute("aria-label","إغلاق");
-  close.style.cssText = "position:absolute;top:16px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:32px;cursor:pointer;";
-  const previous = document.createElement("button");
-  previous.textContent = "‹"; previous.setAttribute("aria-label","الصورة السابقة");
-  previous.style.cssText = "position:absolute;left:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
-  const next = document.createElement("button");
-  next.textContent = "›"; next.setAttribute("aria-label","الصورة التالية");
-  next.style.cssText = "position:absolute;right:12px;top:50%;width:48px;height:58px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font-size:40px;cursor:pointer;";
-  const counter = document.createElement("div");
-  counter.style.cssText = "position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;";
-  function paint(){image.src=images[index].src;image.alt=images[index].alt||"صورة العرض";counter.textContent=(index+1)+" / "+images.length;previous.hidden=images.length<2;next.hidden=images.length<2;}
-  function closeGallery(){overlay.remove();document.removeEventListener("keydown",keys);}
-  function keys(event){if(event.key==="Escape")closeGallery();if(event.key==="ArrowLeft")move(1);if(event.key==="ArrowRight")move(-1);}
-  function move(direction){index=(index+direction+images.length)%images.length;paint();}
-  close.addEventListener("click",closeGallery);previous.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
-  overlay.addEventListener("click",event=>{if(event.target===overlay)closeGallery();});
-  overlay.append(image,close,previous,next,counter);document.body.append(overlay);paint();document.addEventListener("keydown",keys);
-}
+let activeOfferGallery = null;
 
+function openImageGallery(images, startIndex) {
+  if (!Array.isArray(images) || !images.length) return;
+  if (activeOfferGallery) activeOfferGallery.close(false);
+  let index = Math.max(0, Math.min(startIndex, images.length - 1));
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:100100;background:rgba(3,10,24,.97);display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 10px calc(42px + env(safe-area-inset-bottom));direction:ltr;overscroll-behavior:contain;touch-action:pan-y;";
+  const image = document.createElement("img");
+  image.style.cssText = "max-width:96vw;max-height:88vh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;";
+  const counter = document.createElement("div");
+  counter.style.cssText = "position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:700;pointer-events:none;";
+  function paint(){image.src=images[index].src;image.alt=images[index].alt||"صورة العرض";counter.textContent=(index+1)+" / "+images.length;}
+  function move(direction){if(images.length<2)return;index=(index+direction+images.length)%images.length;paint();}
+  function keys(event){if(event.key==="ArrowLeft")move(1);if(event.key==="ArrowRight")move(-1);}
+  function onPopState(){close(false);}
+  function close(fromBack=true){
+    if(activeOfferGallery?.overlay===overlay) activeOfferGallery=null;
+    overlay.remove();
+    document.removeEventListener("keydown",keys);
+    window.removeEventListener("popstate",onPopState);
+    document.body.style.overflow=activeOfferGallery?"hidden":(document.getElementById("sectionPageOverlay")?"hidden":"");
+    if(fromBack && history.state?.__offerGallery===true) history.back();
+  }
+  let touchStartX=0,touchStartY=0;
+  overlay.addEventListener("touchstart",event=>{if(!event.changedTouches?.length)return;touchStartX=event.changedTouches[0].clientX;touchStartY=event.changedTouches[0].clientY;},{passive:true});
+  overlay.addEventListener("touchend",event=>{if(!event.changedTouches?.length)return;const dx=event.changedTouches[0].clientX-touchStartX,dy=event.changedTouches[0].clientY-touchStartY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;move(dx<0?1:-1);},{passive:true});
+  overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+  overlay.append(image,counter);
+  document.body.append(overlay);
+  document.body.style.overflow="hidden";
+  paint();
+  history.pushState({...history.state,__offerGallery:true},"",location.href);
+  activeOfferGallery={overlay,close};
+  window.addEventListener("popstate",onPopState);
+  document.addEventListener("keydown",keys);
+}
 function openSectionPage(index) {
   if (!siteState || !siteState.sections[index]) return;
 
@@ -701,170 +711,29 @@ function renderItem(item) {
 /* فودافون كاش */
 
 function renderVodafone(host) {
-  const wallets = Array.isArray(siteState?.wallets)
-    ? siteState.wallets
-    : [];
-
-  const card = document.createElement("div");
-  card.style.cssText = `
-    width:100%;box-sizing:border-box;padding:18px;margin:12px 0;
-    border-radius:20px;background:linear-gradient(145deg,#fff,#fff5f5);
-    border:1px solid #f4dada;box-shadow:0 7px 22px #be1e2d14;
-    direction:rtl;text-align:right;
-  `;
-
-  const heading = document.createElement("h3");
-  heading.textContent = "الدفع عبر فودافون كاش";
-  heading.style.cssText = "margin:0 0 8px;color:#c82032;font-size:19px;font-weight:800";
-
-  const description = document.createElement("p");
-  description.textContent = "اختر المحفظة التي تريد التحويل إليها";
-  description.style.cssText = "margin:0 0 15px;color:#687386;font-size:13px";
-
-  const walletLabel = document.createElement("label");
-  walletLabel.textContent = "اختر اسم صاحب المحفظة";
-
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", "اختيار محفظة فودافون كاش");
-  select.style.cssText = "width:100%;min-height:52px;padding:10px;border:1px solid #e6caca;border-radius:13px;background:#fff;font-size:16px;margin:8px 0 12px";
-
-  wallets.forEach((wallet, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = wallet.name;
-    select.append(option);
+  const wallets = (Array.isArray(siteState?.wallets) ? siteState.wallets : []).slice(0,3);
+  const card=document.createElement("div");
+  card.style.cssText="width:100%;box-sizing:border-box;padding:18px;margin:12px 0;border-radius:20px;background:linear-gradient(145deg,#fff,#fff5f5);border:1px solid #f4dada;box-shadow:0 7px 22px #be1e2d14;direction:rtl;text-align:right;";
+  const heading=document.createElement("h3");heading.textContent="الدفع عبر فودافون كاش";heading.style.cssText="margin:0 0 8px;color:#c82032;font-size:19px;font-weight:800";
+  const description=document.createElement("p");description.textContent="اختر المحفظة التي تريد التحويل إليها";description.style.cssText="margin:0 0 15px;color:#687386;font-size:13px";
+  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px";
+  wallets.forEach(wallet=>{
+    const button=document.createElement("button");button.type="button";
+    button.style.cssText="min-width:0;min-height:76px;padding:9px 5px;border:1px solid #edcaca;border-radius:12px;background:#fff;color:#b51e2e;font-weight:800;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px";
+    const name=document.createElement("span");name.textContent=wallet.name;
+    const number=document.createElement("b");number.textContent=wallet.number;number.dir="ltr";number.style.cssText="font-size:12px;white-space:nowrap";
+    button.append(name,number);
+    button.addEventListener("click",async()=>{
+      const text=wallet.name+"\n"+wallet.number;
+      try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{const tmp=document.createElement("textarea");tmp.value=text;tmp.style.position="fixed";tmp.style.opacity="0";document.body.append(tmp);tmp.select();const ok=document.execCommand("copy");tmp.remove();if(!ok)throw new Error("copy");}showToast("تم نسخ بيانات "+wallet.name);}
+      catch{showToast("المحفظة: "+wallet.name+" - "+wallet.number);}
+    });
+    buttons.append(button);
   });
-
-  const numberBox = document.createElement("div");
-  numberBox.style.cssText = "padding:12px 14px;margin-bottom:15px;border-radius:13px;background:#fff;border:1px solid #f0dddd";
-
-  const numberLabel = document.createElement("div");
-  numberLabel.textContent = "رقم المحفظة";
-  numberLabel.style.cssText = "color:#87909d;font-size:12px;margin-bottom:5px";
-
-  const numberValue = document.createElement("div");
-  numberValue.dir = "ltr";
-  numberValue.style.cssText = "color:#b51e2e;font-size:19px;font-weight:800;text-align:right";
-  numberBox.append(numberLabel, numberValue);
-
-  const amountLabel = document.createElement("label");
-  amountLabel.textContent = "اكتب المبلغ المراد تحويله بالجنيه";
-
-  const amount = document.createElement("input");
-  amount.type = "number";
-  amount.min = "1";
-  amount.step = "0.01";
-  amount.inputMode = "decimal";
-  amount.placeholder = "مثال: 100";
-  amount.style.cssText = "width:100%;min-height:53px;box-sizing:border-box;padding:12px;border:1px solid #e6caca;border-radius:13px;font-size:18px;margin:8px 0 15px";
-
-  const copyButton = document.createElement("button");
-  copyButton.type = "button";
-  copyButton.className = "small-action";
-  copyButton.textContent = "نسخ كود التحويل";
-  copyButton.style.cssText = "width:100%;min-height:50px;margin-bottom:10px;border:1px solid #c82032;border-radius:13px;background:#fff;color:#c82032;font-weight:800;cursor:pointer";
-
-  const dialButton = document.createElement("a");
-  dialButton.className = "action-link";
-  dialButton.textContent = "فتح كود التحويل في الاتصال";
-  dialButton.style.cssText = "display:flex;width:100%;min-height:53px;align-items:center;justify-content:center;margin-bottom:12px;border-radius:13px;background:linear-gradient(135deg,#e60023,#b90020);color:#fff;font-weight:800;text-decoration:none";
-
-  const note = document.createElement("p");
-  note.textContent = "سيتم فتح لوحة الاتصال بالكود جاهزاً. راجع الرقم والمبلغ، ثم اضغط اتصال وأكمل خطوات التأكيد بنفسك.";
-  note.style.cssText = "margin:5px 0 0;color:#777f8d;font-size:12px;line-height:1.9;text-align:center";
-
-  function selectedWallet() {
-    return wallets[Number(select.value)];
-  }
-
-  function getTransferCode() {
-    const wallet = selectedWallet();
-    const enteredAmount = amount.value.trim();
-
-    if (!wallet) {
-      showToast("لا توجد محافظ مضافة حالياً");
-      return "";
-    }
-
-    if (!enteredAmount || !Number.isFinite(Number(enteredAmount)) || Number(enteredAmount) <= 0) {
-      showToast("اكتب مبلغاً صحيحاً أولاً");
-      amount.focus();
-      return "";
-    }
-
-    const number = wallet.number.replace(/\D/g, "");
-    if (!/^01\d{9}$/.test(number)) {
-      showToast("رقم المحفظة غير صحيح");
-      return "";
-    }
-
-    return `*9*7*${number}*${enteredAmount}#`;
-  }
-
-  function updateWallet() {
-    numberValue.textContent = selectedWallet()?.number || "";
-    dialButton.removeAttribute("href");
-    dialButton.style.opacity = ".65";
-  }
-
-  select.addEventListener("change", updateWallet);
-  amount.addEventListener("input", () => {
-    dialButton.removeAttribute("href");
-    dialButton.style.opacity = ".65";
-  });
-
-  copyButton.addEventListener("click", async () => {
-    const code = getTransferCode();
-    if (!code) return;
-    const wallet = selectedWallet();
-    const details =
-      `فودافون كاش\nالمستفيد: ${wallet.name}\nرقم المحفظة: ${wallet.number}\nالمبلغ: ${amount.value} جنيه\nكود التحويل: ${code}`;
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(details);
-      } else {
-        const temporary = document.createElement("textarea");
-        temporary.value = details;
-        temporary.style.position = "fixed";
-        temporary.style.opacity = "0";
-        document.body.append(temporary);
-        temporary.select();
-        const copied = document.execCommand("copy");
-        temporary.remove();
-        if (!copied) throw new Error("تعذر النسخ");
-      }
-      showToast("تم نسخ بيانات وكود التحويل");
-    } catch {
-      showToast("تعذر النسخ، حاول مرة أخرى");
-    }
-  });
-
-  dialButton.addEventListener("click", event => {
-    const code = getTransferCode();
-    if (!code) {
-      event.preventDefault();
-      return;
-    }
-    dialButton.href = `tel:${code.replace("#", "%23")}`;
-  });
-
-  updateWallet();
-
-  if (!wallets.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "لا توجد محافظ مضافة حالياً.";
-    card.append(heading, empty);
-  } else {
-    card.append(
-      heading, description, walletLabel, select, numberBox,
-      amountLabel, amount, copyButton, dialButton, note
-    );
-  }
-
+  if(!wallets.length){const empty=document.createElement("p");empty.textContent="لا توجد محافظ مضافة حالياً.";card.append(heading,empty);}
+  else card.append(heading,description,buttons);
   host.append(card);
 }
-
 /* إنستا باي */
 
 function renderInstapay(host) {
