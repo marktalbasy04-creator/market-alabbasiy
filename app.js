@@ -141,7 +141,7 @@ function normalizeState(state) {
         icon: String(section.icon || ""),
         type: sectionType,
         text: String(section.text || ""),
-        url: String(section.url || (sectionTitle === "الموقع" ? "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA" : "")),
+        url: typeof section.url === "string" ? section.url : (sectionTitle === "الموقع" ? "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA" : ""),
         whatsapp: sectionType === "contact" ? String(section.whatsapp || "01014969691") : section.whatsapp,
         phone: sectionType === "contact" ? String(section.phone || "01014969691") : section.phone,
         items: Array.isArray(section.items) ? section.items : []
@@ -688,10 +688,16 @@ function renderItem(item) {
   const box = document.createElement("div");
   box.className = "subitem";
 
-  if (item.text) {
+  if (item.name) {
+    const heading=document.createElement("h3");heading.textContent=item.name;heading.style.cssText="margin:0 0 7px;color:#173b76;font-size:17px";box.append(heading);
+  }
+  if (item.text || item.description) {
     const p = document.createElement("p");
-    p.textContent = item.text;
+    p.textContent = item.text || item.description;
     box.append(p);
+  }
+  if (item.price !== undefined && item.price !== null && String(item.price).trim() !== "") {
+    const price=document.createElement("strong");price.textContent="السعر: "+item.price+" جنيه";price.style.cssText="display:block;color:#0a7a43;font-size:16px;margin:7px 0";box.append(price);
   }
 
   if (item.image) {
@@ -1168,7 +1174,7 @@ function renderEditors() {
 
     const items = document.createElement("textarea");
     items.rows = 5;
-    items.placeholder = 'محتوى القسم بصيغة JSON: [{"text":"نص","url":"https://example.com","label":"فتح الرابط"}]';
+    items.placeholder = 'المنتجات/العروض بصيغة JSON: [{"name":"اسم المنتج","price":"100","text":"الوصف","image":"رابط الصورة"}]';
     items.value = JSON.stringify(section.items || [], null, 2);
     items.dataset.field = "items";
 
@@ -1277,7 +1283,7 @@ function renderEditors() {
       locationInput.type = "url";
       locationInput.inputMode = "url";
       locationInput.placeholder = "الصق رابط Google Maps هنا";
-      locationInput.value = section.url || "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA";
+      locationInput.value = section.url || "";
       locationInput.dataset.field = "url";
       locationInput.style.cssText = "width:100%;box-sizing:border-box;min-height:49px;padding:11px 12px;border:1px solid #cbd9eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;font-size:15px";
       [title, icon, type, textArea, items, fileLabel, fileInput, uploadButton].forEach(el => { el.hidden = true; });
@@ -1383,7 +1389,7 @@ function collectState() {
     };
     if (sectionTitle === "الموقع") {
       const locationUrl = (get("url")?.value || "").trim();
-      if (!/^https?:\/\//i.test(locationUrl)) {
+      if (locationUrl && !/^https?:\/\//i.test(locationUrl)) {
         throw new Error("الصق رابط موقع صحيح يبدأ بـ https:// أو http://");
       }
       sectionData.url = locationUrl;
