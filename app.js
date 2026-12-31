@@ -43,7 +43,9 @@ const defaultState = {
       name: "العباسي ماركت",
       ipa: "ahmedakaram@instapay",
       url: DEFAULT_INSTAPAY_URL
-    }
+    },
+    { name: "الحساب الثاني", ipa: "", url: "" },
+    { name: "الحساب الثالث", ipa: "", url: "" }
   ]
 };
 
@@ -738,7 +740,7 @@ function renderVodafone(host) {
   const walletButtons = document.createElement("div");
   walletButtons.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px";
   let selectedWalletIndex = 0;
-  wallets.slice(0,3).forEach((wallet,index)=>{const button=document.createElement("button");button.type="button";button.textContent=wallet.name||("محفظة "+(index+1));button.style.cssText="min-height:46px;padding:7px;border:1px solid #e6caca;border-radius:11px;background:#fff;color:#a51d2c;font-weight:800;cursor:pointer";button.addEventListener("click",()=>{selectedWalletIndex=index;updateWallet();});walletButtons.append(button);});
+  wallets.slice(0,3).forEach((wallet,index)=>{const button=document.createElement("button");button.type="button";button.style.cssText="min-height:78px;padding:6px;border:0;border-radius:0;background:transparent;color:#a51d2c;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:none";const icon=document.createElement("span");icon.textContent="◉";icon.style.cssText="width:42px;height:42px;border-radius:50%;background:#e60023;color:#fff;display:grid;place-items:center;font-size:22px";const walletName=document.createElement("span");walletName.textContent=wallet.name||("محفظة "+(index+1));button.append(icon,walletName);button.addEventListener("click",()=>{selectedWalletIndex=index;updateWallet();});walletButtons.append(button);});
 
   const numberBox = document.createElement("div");
   numberBox.style.cssText = "padding:12px 14px;margin-bottom:15px;border-radius:13px;background:#fff;border:1px solid #f0dddd";
@@ -808,7 +810,7 @@ function renderVodafone(host) {
 
   function updateWallet() {
     numberValue.textContent = selectedWallet()?.number || "";
-    Array.from(walletButtons.children).forEach((button,index)=>{button.style.background=index===selectedWalletIndex?"#c82032":"#fff";button.style.color=index===selectedWalletIndex?"#fff":"#a51d2c";});
+    Array.from(walletButtons.children).forEach((button,index)=>{button.style.background="transparent";button.style.color="#a51d2c";button.querySelector("span:first-child").style.outline=index===selectedWalletIndex?"3px solid #ffc6cc":"none";button.querySelector("span:last-child").style.color=index===selectedWalletIndex?"#a51d2c":"#6b7280";});
     dialButton.removeAttribute("href");
     dialButton.style.opacity = ".65";
   }
@@ -873,24 +875,27 @@ function renderVodafone(host) {
 /* إنستا باي */
 
 function renderInstapay(host) {
-  const accounts = Array.isArray(siteState.instapay) ? siteState.instapay.slice(0,3) : [];
-  const card=document.createElement("div");
-  card.style.cssText="width:100%;box-sizing:border-box;margin:14px 0;padding:18px;border-radius:22px;background:#f7f5fc;border:1px solid #e9e3f3;box-shadow:0 10px 28px #32145c18;direction:rtl;text-align:right;";
-  const heading=document.createElement("h3");heading.textContent="التحويل عبر InstaPay";heading.style.cssText="margin:0 0 8px;color:#552078;font-size:19px";
-  const note=document.createElement("p");note.textContent="اختر الحساب المطلوب. يمكنك نسخ عنوان IPA، ثم فتح تطبيق InstaPay وإتمام التحويل بعد مراجعة بيانات المستفيد.";note.style.cssText="font-size:13px;color:#71677d;line-height:1.8";
-  const list=document.createElement("div");list.style.cssText="display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:10px";
-  function copy(value){if(!value){showToast("لم تتم إضافة عنوان IPA لهذا الحساب بعد");return;}const fallback=()=>{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy");};(navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(value):Promise.resolve().then(fallback)).then(()=>showToast("تم نسخ عنوان IPA")).catch(()=>showToast("تعذر النسخ؛ حاول مرة أخرى"));}
+  const accounts=Array.isArray(siteState.instapay)?siteState.instapay.slice(0,3):[];
+  const card=document.createElement("div");card.style.cssText="width:100%;box-sizing:border-box;margin:14px 0;padding:16px 8px;border-radius:18px;background:#fff;direction:rtl;text-align:center";
+  const heading=document.createElement("h3");heading.textContent="إنستا باي";heading.style.cssText="margin:0 0 15px;color:#552078";
+  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px";
+  const detail=document.createElement("div");detail.hidden=true;detail.style.cssText="margin:14px 6px 0;padding:14px 10px;background:#f7f3fb;border-radius:14px;text-align:right";
+  const detailName=document.createElement("strong");detailName.style.color="#552078";
+  const detailIpa=document.createElement("div");detailIpa.dir="ltr";detailIpa.style.cssText="margin:8px 0;text-align:left;font-weight:900;overflow-wrap:anywhere";
+  const copy=document.createElement("button");copy.type="button";copy.className="small-action";copy.textContent="نسخ عنوان IPA";
+  const open=document.createElement("a");open.className="action-link";open.textContent="فتح رابط InstaPay";open.target="_blank";open.rel="noopener noreferrer";
+  const hint=document.createElement("p");hint.style.cssText="font-size:12px;color:#776b82;line-height:1.8;margin:8px 0 0";hint.textContent="إذا لم يتوفر رابط دفع لهذا الحساب، انسخ عنوان IPA وافتح تطبيق InstaPay لإتمام التحويل. لا يوجد رابط عام موثوق يضمن فتح شاشة التحويل مباشرة.";
+  detail.append(detailName,detailIpa,copy,open,hint);
+  function copyValue(value){if(!value){showToast("لم يتم إعداد عنوان IPA لهذا الحساب بعد");return;}const fallback=()=>{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy");};(navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(value):Promise.resolve().then(fallback)).then(()=>showToast("تم نسخ عنوان IPA")).catch(()=>showToast("تعذر النسخ"));}
   for(let i=0;i<3;i++){
-    const account=accounts[i]||{name:["الحساب الأول","الحساب الثاني","الحساب الثالث"][i],ipa:"",url:""};
-    const row=document.createElement("div");row.style.cssText="padding:13px;border:1px solid #e7def0;border-radius:15px;background:#fff;display:grid;gap:8px";
-    const label=document.createElement("strong");label.textContent=account.name||("حساب "+(i+1));label.style.color="#4b1c78";
-    const ipa=document.createElement("div");ipa.dir="ltr";ipa.style.cssText="text-align:left;overflow-wrap:anywhere;font-weight:800;color:#4b1c78";ipa.textContent=account.ipa||"لم تتم إضافة IPA";
-    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
-    const copyBtn=document.createElement("button");copyBtn.type="button";copyBtn.className="small-action";copyBtn.textContent="نسخ IPA";copyBtn.disabled=!account.ipa;copyBtn.addEventListener("click",()=>copy(account.ipa));actions.append(copyBtn);
-    if(account.url){const open=document.createElement("a");open.className="action-link";open.href=account.url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="فتح رابط الدفع";actions.append(open);}
-    row.append(label,ipa,actions);list.append(row);
+    const account=accounts[i]||{name:"الحساب "+(i+1),ipa:"",url:""};
+    const button=document.createElement("button");button.type="button";button.style.cssText="border:0;background:transparent;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#43205e;font:800 12px Tahoma,Arial;cursor:pointer;min-width:0";
+    const logo=document.createElement("span");logo.style.cssText="width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8c4bc5,#552078);display:grid;place-items:center;color:#fff;font:bold 15px Arial";logo.textContent="IP";
+    const name=document.createElement("span");name.textContent=account.name||("حساب "+(i+1));name.style.cssText="overflow-wrap:anywhere";
+    button.append(logo,name);button.addEventListener("click",()=>{if(!account.ipa&&!account.url){showToast("لم يتم إعداد هذا الحساب بعد");return;}detail.hidden=false;detailName.textContent=account.name||("حساب "+(i+1));detailIpa.textContent=account.ipa||"لا يوجد عنوان IPA";copy.onclick=()=>copyValue(account.ipa);if(account.url){open.href=account.url;open.hidden=false;}else{open.removeAttribute("href");open.hidden=true;}});
+    buttons.append(button);
   }
-  card.append(heading,note,list);host.append(card);
+  card.append(heading,buttons,detail);host.append(card);
 }
 /* أدوات لوحة التحكم */
 
@@ -1138,7 +1143,7 @@ function renderEditors() {
 
     const title = document.createElement("input");
     title.placeholder = "اسم القسم";
-    title.value = index === 1 ? "الحاج خالد العباسي" : (section.title || "");
+    title.value = section.title || (index === 1 ? "الحاج خالد العباسي" : "");
     title.dataset.field = "title";
 
     const icon = document.createElement("input");
