@@ -548,6 +548,8 @@ function openSectionPage(index) {
 
 function render() {
   if (!siteState) return;
+  if (!$("storeLine2")) { const el=document.createElement("small");el.id="storeLine2";el.hidden=true;const brand=$(".brand");if(brand)brand.insertAdjacentElement("afterend",el); }
+  if (!$("storeTicker")) { const el=document.createElement("div");el.id="storeTicker";el.hidden=true;el.innerHTML="<span></span>";const hintEl=document.querySelector(".hint");if(hintEl)hintEl.insertAdjacentElement("afterend",el); }
 
   document.title = siteState.name || "المحل";
 
@@ -564,8 +566,6 @@ function render() {
     customLine.hidden = !siteState.customLine;
   }
 
-  if (!$("storeLine2")) { const el=document.createElement("small");el.id="storeLine2";el.hidden=true;const brand=$(".brand");if(brand)brand.insertAdjacentElement("afterend",el); }
-  if (!$("storeTicker")) { const el=document.createElement("div");el.id="storeTicker";el.hidden=true;el.innerHTML="<span></span>";const hintEl=document.querySelector(".hint");if(hintEl)hintEl.insertAdjacentElement("afterend",el); }
   const logo = $("logoMark");
   if (logo) {
     logo.innerHTML = "";
@@ -879,118 +879,24 @@ function renderVodafone(host) {
 /* إنستا باي */
 
 function renderInstapay(host) {
-  const accounts = Array.isArray(siteState.instapay)
-    ? siteState.instapay.filter(a => a.ipa || a.url)
-    : [];
-  const card = document.createElement("div");
-  card.style.cssText = "width:100%;box-sizing:border-box;margin:14px 0;padding:0;border-radius:24px;background:#f7f5fc;border:1px solid #e9e3f3;box-shadow:0 10px 28px #32145c18;overflow:hidden;direction:rtl;text-align:right;font-family:inherit;";
-  const style = document.createElement("style");
-  style.textContent = ".insta-app-head{padding:20px 18px 25px;background:linear-gradient(145deg,#6f35b5,#4c168e);color:#fff}.insta-brand-row{display:flex;align-items:center;gap:12px}.insta-app-logo{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:#fff;color:#6126a2;font:bold 21px Arial;box-shadow:0 5px 14px #210b4933}.insta-app-name{font-size:19px;font-weight:900}.insta-app-sub{font-size:12px;color:#eee2ff;margin-top:4px}.insta-secure{display:inline-flex;align-items:center;gap:6px;margin-top:17px;padding:6px 10px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff18;font-size:11px}.insta-app-body{padding:17px}.insta-field-label{display:block;margin:13px 0 7px;color:#514365;font-size:13px;font-weight:800}.insta-input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #e3dbea;border-radius:13px;padding:12px;background:#fff;color:#2b1e3c;font-size:15px;font-family:inherit;outline:none}.insta-input:focus{border-color:#743db5;box-shadow:0 0 0 3px #743db51a}.insta-account-panel{padding:14px;border:1px solid #e9e1f1;border-radius:16px;background:#fff;margin-top:14px}.insta-account-caption{color:#8c8199;font-size:11px;margin-bottom:7px}.insta-account-value{color:#492079;font-size:16px;font-weight:900;overflow-wrap:anywhere;text-align:left}.insta-copy-btn{min-height:42px;padding:9px 12px;border:1px solid #e2d5ef;border-radius:12px;background:#fff;color:#642da3;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}.insta-primary-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:53px;box-sizing:border-box;border:0;border-radius:14px;background:linear-gradient(135deg,#743bb8,#4c188c);color:#fff;font-size:15px;font-weight:900;text-decoration:none;margin-top:12px;box-shadow:0 6px 14px #56218b30}.insta-note{color:#887d94;font-size:11px;line-height:1.9;text-align:center;margin:13px 2px 2px}";
-  card.append(style);
-  const body = document.createElement("div");
-  body.className = "insta-app-body";
-  if (!accounts.length) {
-    const message = document.createElement("p");
-    message.textContent = "لا توجد حسابات إنستا باي مضافة حالياً.";
-    message.style.cssText = "color:#665477;text-align:center;padding:12px";
-    body.append(message);
-    card.append(body);
-    host.append(card);
-    return;
+  const accounts = Array.isArray(siteState.instapay) ? siteState.instapay.slice(0,3) : [];
+  const card=document.createElement("div");
+  card.style.cssText="width:100%;box-sizing:border-box;margin:14px 0;padding:18px;border-radius:22px;background:#f7f5fc;border:1px solid #e9e3f3;box-shadow:0 10px 28px #32145c18;direction:rtl;text-align:right;";
+  const heading=document.createElement("h3");heading.textContent="التحويل عبر InstaPay";heading.style.cssText="margin:0 0 8px;color:#552078;font-size:19px";
+  const note=document.createElement("p");note.textContent="اختر الحساب المطلوب. يمكنك نسخ عنوان IPA، ثم فتح تطبيق InstaPay وإتمام التحويل بعد مراجعة بيانات المستفيد.";note.style.cssText="font-size:13px;color:#71677d;line-height:1.8";
+  const list=document.createElement("div");list.style.cssText="display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:10px";
+  function copy(value){if(!value){showToast("لم تتم إضافة عنوان IPA لهذا الحساب بعد");return;}const fallback=()=>{const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy");};(navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(value):Promise.resolve().then(fallback)).then(()=>showToast("تم نسخ عنوان IPA")).catch(()=>showToast("تعذر النسخ؛ حاول مرة أخرى"));}
+  for(let i=0;i<3;i++){
+    const account=accounts[i]||{name:["الحساب الأول","الحساب الثاني","الحساب الثالث"][i],ipa:"",url:""};
+    const row=document.createElement("div");row.style.cssText="padding:13px;border:1px solid #e7def0;border-radius:15px;background:#fff;display:grid;gap:8px";
+    const label=document.createElement("strong");label.textContent=account.name||("حساب "+(i+1));label.style.color="#4b1c78";
+    const ipa=document.createElement("div");ipa.dir="ltr";ipa.style.cssText="text-align:left;overflow-wrap:anywhere;font-weight:800;color:#4b1c78";ipa.textContent=account.ipa||"لم تتم إضافة IPA";
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+    const copyBtn=document.createElement("button");copyBtn.type="button";copyBtn.className="small-action";copyBtn.textContent="نسخ IPA";copyBtn.disabled=!account.ipa;copyBtn.addEventListener("click",()=>copy(account.ipa));actions.append(copyBtn);
+    if(account.url){const open=document.createElement("a");open.className="action-link";open.href=account.url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="فتح رابط الدفع";actions.append(open);}
+    row.append(label,ipa,actions);list.append(row);
   }
-  const selectLabel = document.createElement("label");
-  selectLabel.className = "insta-field-label";
-  selectLabel.textContent = "اختر حساب التحويل";
-  const select = document.createElement("select");
-  select.className = "insta-input";
-  select.setAttribute("aria-label", "اختيار حساب إنستا باي");
-  accounts.forEach((account, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = (account.name || "الحساب") + " — " + (account.ipa || "");
-    select.append(option);
-  });
-  body.append(selectLabel, select);
-  const accountPanel = document.createElement("div");
-  accountPanel.className = "insta-account-panel";
-  const accountCaption = document.createElement("div");
-  accountCaption.className = "insta-account-caption";
-  accountCaption.textContent = "عنوان الدفع";
-  const accountValue = document.createElement("div");
-  accountValue.className = "insta-account-value";
-  accountValue.dir = "ltr";
-  const copyAccount = document.createElement("button");
-  copyAccount.type = "button";
-  copyAccount.className = "insta-copy-btn";
-  copyAccount.textContent = "نسخ العنوان";
-  copyAccount.style.marginTop = "12px";
-  accountPanel.append(accountCaption, accountValue, copyAccount);
-  body.append(accountPanel);
-  const copyDetails = document.createElement("button");
-  copyDetails.type = "button";
-  copyDetails.className = "insta-copy-btn";
-  copyDetails.textContent = "نسخ بيانات التحويل";
-  copyDetails.style.cssText = "width:100%;margin-top:12px;min-height:46px";
-  const open = document.createElement("a");
-  open.className = "insta-primary-btn";
-  open.target = "_blank";
-  open.rel = "noopener noreferrer";
-  open.textContent = "فتح تطبيق InstaPay  ←";
-  const note = document.createElement("div");
-  note.className = "insta-note";
-  note.textContent = "تأكد من اسم المستفيد والمبلغ داخل تطبيق InstaPay قبل تأكيد التحويل.";
-  function selected() { return accounts[Number(select.value)]; }
-  function updateAccount() {
-    const account = selected();
-    accountValue.textContent = account?.ipa || "لا يوجد عنوان دفع";
-    let validUrl = "";
-    try {
-      const parsed = new URL((account?.url || "").trim());
-      if (parsed.protocol === "https:") validUrl = parsed.href;
-    } catch {}
-    if (validUrl) {
-      open.href = validUrl;
-      open.style.opacity = "1";
-      open.style.pointerEvents = "auto";
-      open.removeAttribute("aria-disabled");
-    } else {
-      open.removeAttribute("href");
-      open.style.opacity = ".55";
-      open.style.pointerEvents = "none";
-      open.setAttribute("aria-disabled", "true");
-    }
-  }
-  async function copyText(value, successMessage) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(value);
-      } else {
-        const temporary = document.createElement("textarea");
-        temporary.value = value;
-        temporary.style.position = "fixed";
-        temporary.style.opacity = "0";
-        document.body.append(temporary);
-        temporary.select();
-        const copied = document.execCommand("copy");
-        temporary.remove();
-        if (!copied) throw new Error("تعذر النسخ");
-      }
-      showToast(successMessage);
-    } catch {
-      showToast("تعذر النسخ، حاول مرة أخرى");
-    }
-  }
-  copyAccount.addEventListener("click", () => copyText(selected()?.ipa || "", "تم نسخ عنوان إنستا باي"));
-  copyDetails.addEventListener("click", () => {
-    const account = selected();
-    const details = "إنستا باي\nالمستفيد: " + (account?.name || "") + "\nعنوان الدفع: " + (account?.ipa || "");
-    copyText(details, "تم نسخ بيانات التحويل");
-  });
-  select.addEventListener("change", updateAccount);
-  updateAccount();
-  body.append(copyDetails, open, note);
-  card.append(body);
-  host.append(card);
+  card.append(heading,note,list);host.append(card);
 }
 /* أدوات لوحة التحكم */
 
