@@ -301,7 +301,7 @@ function contactActionMarkup(type, label) {
 }
 /* قسم الدليفري */
 
-function renderDelivery(host) {
+function renderDelivery(host, section = {}) {
   const phone = String(
     siteState?.deliveryPhone || DEFAULT_DELIVERY_PHONE
   ).replace(/\s/g, "");
@@ -315,16 +315,16 @@ function renderDelivery(host) {
   `;
 
   const icon = document.createElement("div");
-  icon.textContent = "🛵";
+  if (section.image) { const img=document.createElement("img");img.src=section.image;img.alt=section.title||"الدليفري";img.style.cssText="width:110px;height:110px;object-fit:cover;border-radius:50%;margin-bottom:10px";icon.append(img); } else icon.textContent = section.icon || "🛵";
   icon.style.cssText = "font-size:48px;margin-bottom:8px";
 
   const heading = document.createElement("h3");
-  heading.textContent = "خدمة توصيل الطلبات";
+  heading.textContent = section.title || "خدمة توصيل الطلبات";
   heading.style.cssText =
     "margin:0 0 8px;color:#06377f;font-size:21px;font-weight:900";
 
   const description = document.createElement("p");
-  description.textContent = "للطلب أو الاستفسار تواصل معنا";
+  description.textContent = section.text || "للطلب أو الاستفسار تواصل معنا";
   description.style.cssText =
     "margin:0 0 17px;color:#64748b;font-size:14px";
 
@@ -487,7 +487,7 @@ function openSectionPage(index) {
 
   if (section.type === "vodafone") renderVodafone(content);
   if (section.type === "instapay") renderInstapay(content);
-  if (section.type === "delivery") renderDelivery(content);
+  if (section.type === "delivery") renderDelivery(content, section);
 
   const isOwnerSection = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
   if (isOwnerSection) renderOwnerContact(content, section);
@@ -559,7 +559,7 @@ function render() {
 
   const hint = document.querySelector(".hint"); if (hint) hint.textContent = siteState.line3 || "";
   const line2 = $("storeLine2"); if (line2) { line2.textContent = siteState.line2 || ""; line2.hidden = !siteState.line2; }
-  const ticker = $("storeTicker"); if (ticker) { ticker.querySelector("span").textContent = siteState.tickerText || ""; ticker.hidden = !siteState.tickerText; ticker.dataset.direction = siteState.tickerDirection || "rtl"; ticker.classList.toggle("ticker-paused", !!siteState.tickerPaused); }
+  const ticker = $("storeTicker"); if (ticker) { ticker.querySelector("span").textContent = String(siteState.tickerText || "").split("\n").filter(Boolean).join("  •  "); ticker.hidden = !siteState.tickerText; ticker.dataset.direction = siteState.tickerDirection || "rtl"; ticker.classList.toggle("ticker-paused", !!siteState.tickerPaused); }
   const customLine = $("customLine");
   if (customLine) {
     customLine.textContent = siteState.customLine || "";
@@ -1235,7 +1235,7 @@ function renderEditors() {
     });
 
     const isOwnerEditor = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
-    if (isOwnerEditor) { const imageField=document.createElement("input");imageField.placeholder="رابط صورة الحاج خالد";imageField.value=section.image||"";imageField.dataset.field="image";const whatsappField=document.createElement("input");whatsappField.placeholder="رقم واتساب أو رابط واتساب";whatsappField.value=section.whatsapp||"";whatsappField.dataset.field="whatsapp";const phoneField=document.createElement("input");phoneField.placeholder="رقم الاتصال";phoneField.value=section.phone||"";phoneField.dataset.field="phone";const ownerLabel=document.createElement("strong");ownerLabel.textContent="بيانات وصورة القسم";box.append(ownerLabel,imageField,whatsappField,phoneField); }
+    if (isOwnerEditor || section.type === "delivery") { const imageField=document.createElement("input");imageField.placeholder="رابط الصورة (اختياري)";imageField.value=section.image||"";imageField.dataset.field="image";const imageUpload=document.createElement("input");imageUpload.type="file";imageUpload.accept="image/jpeg,image/png,image/webp";const imageUploadButton=document.createElement("button");imageUploadButton.type="button";imageUploadButton.className="small-action";imageUploadButton.textContent="رفع صورة من الجهاز";imageUploadButton.addEventListener("click",async()=>{const file=imageUpload.files?.[0];if(!file){showToast("اختر صورة أولاً");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024*1024){showToast("اختر JPG أو PNG أو WEBP بحجم أقل من 4 ميجابايت");return;}imageUploadButton.disabled=true;try{const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة"));reader.readAsDataURL(file);});const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image})});if(!result.url)throw new Error("لم يرجع رابط الصورة");imageField.value=result.url;imageUpload.value="";showToast("تم رفع الصورة؛ اضغط حفظ التعديلات");}catch(error){showToast(error.message);}finally{imageUploadButton.disabled=false;}});const ownerLabel=document.createElement("strong");ownerLabel.textContent="الصورة والبيانات";box.append(ownerLabel,imageField,imageUpload,imageUploadButton);if(isOwnerEditor){const whatsappField=document.createElement("input");whatsappField.placeholder="رقم واتساب أو رابط واتساب";whatsappField.value=section.whatsapp||"";whatsappField.dataset.field="whatsapp";const phoneField=document.createElement("input");phoneField.placeholder="رقم الاتصال";phoneField.value=section.phone||"";phoneField.dataset.field="phone";box.append(whatsappField,phoneField);}}
     const isLocationSection = (section.title || "").trim() === "الموقع" || section.type === "location";
     if (isLocationSection) {
       const locationLabel = document.createElement("label");
