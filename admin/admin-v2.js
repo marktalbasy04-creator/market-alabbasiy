@@ -162,8 +162,8 @@
     $("confirmDelete").addEventListener("click",confirmDelete);
     $("cancelDelete").addEventListener("click",()=>$("deleteDialog").close());
     $("logoutButton").addEventListener("click",async()=>{await fetch("/api/logout",{method:"POST"});location.reload();});
-    const params=new URLSearchParams(location.search);
-    if(params.get("panel")==="1")$("loginDialog").showModal();
+    // The admin URL itself is the entry point; always prompt for admin login.
+    $("loginDialog").showModal();
   }
   document.addEventListener("DOMContentLoaded",init);
 })();
