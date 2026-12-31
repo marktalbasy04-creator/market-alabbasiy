@@ -1233,6 +1233,7 @@ function renderEditors() {
         }
 
         items.value = JSON.stringify(currentItems, null, 2);
+        if (typeof refreshImageManager === "function") refreshImageManager();
         fileInput.value = "";
         showToast("تم رفع الصور. اضغط حفظ التعديلات");
       } catch (error) {
@@ -1242,6 +1243,28 @@ function renderEditors() {
         uploadButton.textContent = "رفع الصور للقسم";
       }
     });
+
+    const imageManager = document.createElement("div");
+    imageManager.style.cssText = "display:grid;gap:8px;margin-top:8px";
+    const refreshImageManager = () => {
+      imageManager.innerHTML = "";
+      let current;
+      try { current = JSON.parse(items.value || "[]"); } catch { return; }
+      current.forEach((item,itemIndex) => {
+        if (!item?.image) return;
+        const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #e1e8f2;border-radius:12px;background:#fff";
+        const preview=document.createElement("img");preview.src=item.image;preview.alt=item.alt||"صورة";preview.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:9px";
+        const label=document.createElement("span");label.textContent=item.alt||("صورة "+(itemIndex+1));label.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px";
+        const actions=document.createElement("div");actions.style.cssText="display:grid;gap:5px";
+        const replaceInput=document.createElement("input");replaceInput.type="file";replaceInput.accept="image/jpeg,image/png,image/webp";replaceInput.hidden=true;
+        const replaceButton=document.createElement("button");replaceButton.type="button";replaceButton.className="small-action";replaceButton.textContent="استبدال";
+        replaceButton.addEventListener("click",()=>replaceInput.click());
+        replaceInput.addEventListener("change",async()=>{const file=replaceInput.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024*1024){showToast("اختر صورة JPG أو PNG أو WEBP أقل من 4 ميجابايت");return;}replaceButton.disabled=true;try{const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة"));reader.readAsDataURL(file);});const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image})});if(!result.url)throw new Error("لم يرجع رابط الصورة");const list=JSON.parse(items.value||"[]");list[itemIndex]={...list[itemIndex],image:result.url,alt:file.name};items.value=JSON.stringify(list,null,2);refreshImageManager();showToast("تم استبدال الصورة؛ اضغط حفظ التعديلات");}catch(error){showToast(error.message);}finally{replaceButton.disabled=false;}});
+        const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="small-action";deleteButton.textContent="حذف";deleteButton.style.color="#b42332";deleteButton.addEventListener("click",()=>{const list=JSON.parse(items.value||"[]");list.splice(itemIndex,1);items.value=JSON.stringify(list,null,2);refreshImageManager();showToast("تم حذف الصورة من المحتوى؛ اضغط حفظ التعديلات");});
+        actions.append(replaceButton,deleteButton,replaceInput);row.append(preview,label,actions);imageManager.append(row);
+      });
+    };
+    refreshImageManager();
 
     const isOwnerEditor = section.type === "contact" || (index === 1 && /خالد|الحاج/i.test(section.title || ""));
     if (isOwnerEditor || section.type === "delivery") { const imageField=document.createElement("input");imageField.placeholder="رابط الصورة (اختياري)";imageField.value=section.image||"";imageField.dataset.field="image";const imageUpload=document.createElement("input");imageUpload.type="file";imageUpload.accept="image/jpeg,image/png,image/webp";const imageUploadButton=document.createElement("button");imageUploadButton.type="button";imageUploadButton.className="small-action";imageUploadButton.textContent="رفع صورة من الجهاز";imageUploadButton.addEventListener("click",async()=>{const file=imageUpload.files?.[0];if(!file){showToast("اختر صورة أولاً");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024*1024){showToast("اختر JPG أو PNG أو WEBP بحجم أقل من 4 ميجابايت");return;}imageUploadButton.disabled=true;try{const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة"));reader.readAsDataURL(file);});const result=await api("/api/admin/upload",{method:"POST",body:JSON.stringify({image})});if(!result.url)throw new Error("لم يرجع رابط الصورة");imageField.value=result.url;imageUpload.value="";showToast("تم رفع الصورة؛ اضغط حفظ التعديلات");}catch(error){showToast(error.message);}finally{imageUploadButton.disabled=false;}});const ownerLabel=document.createElement("strong");ownerLabel.textContent="الصورة والبيانات";box.append(ownerLabel,imageField,imageUpload,imageUploadButton);if(isOwnerEditor){const whatsappField=document.createElement("input");whatsappField.placeholder="رقم واتساب أو رابط واتساب";whatsappField.value=section.whatsapp||"";whatsappField.dataset.field="whatsapp";const phoneField=document.createElement("input");phoneField.placeholder="رقم الاتصال";phoneField.value=section.phone||"";phoneField.dataset.field="phone";box.append(whatsappField,phoneField);}}
@@ -1261,7 +1284,7 @@ function renderEditors() {
       const geoButton=document.createElement("button");geoButton.type="button";geoButton.className="small-action";geoButton.textContent="استخدم موقعي الحالي من الجهاز";geoButton.addEventListener("click",()=>{if(!navigator.geolocation){showToast("تحديد الموقع غير مدعوم");return;}geoButton.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{locationInput.value=`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;geoButton.disabled=false;showToast("تم تحديد الموقع؛ اضغط حفظ التعديلات");},()=>{geoButton.disabled=false;showToast("تعذر تحديد الموقع؛ تحقق من إذن الجهاز");},{enableHighAccuracy:true,timeout:15000});});
       box.append(locationLabel, locationInput, geoButton);
     } else {
-      box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
+      box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton, imageManager);
     }
     editors.append(box);
   });
