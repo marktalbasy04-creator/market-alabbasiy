@@ -1148,20 +1148,18 @@ function renderInstapay(host) {
   let selectedIndex = accounts.length ? 0 : -1;
   const buttons = [];
 
-  function selectedAccount() {
-    return selectedIndex >= 0 ? accounts[selectedIndex] : null;
-  }
-
   function updateAccount() {
-    const account = selectedAccount();
-    accountValue.textContent = account?.ipa || "لا يوجد عنوان دفع";
+    const account = selectedIndex >= 0 ? accounts[selectedIndex] : null;
+    accountValue.textContent = account?.ipa || "لا يوجد عنوان دفع لهذا الحساب حالياً";
     buttons.forEach((button, index) => {
       const active = index === selectedIndex;
       button.setAttribute("aria-pressed", String(active));
-      button.style.background = active ? "#6126a2" : "#fff";
-      button.style.color = active ? "#fff" : "#6126a2";
-      button.style.borderColor = active ? "#6126a2" : "#e3d7ef";
-      button.style.boxShadow = active ? "0 4px 12px #6126a22b" : "none";
+      if (!button.disabled) {
+        button.style.background = active ? "#6126a2" : "#fff";
+        button.style.color = active ? "#fff" : "#6126a2";
+        button.style.borderColor = active ? "#6126a2" : "#e3d7ef";
+        button.style.boxShadow = active ? "0 4px 12px #6126a22b" : "none";
+      }
     });
 
     let validUrl = "";
@@ -1183,37 +1181,43 @@ function renderInstapay(host) {
     }
   }
 
-  accounts.forEach((account, index) => {
+  for (let index = 0; index < 3; index++) {
+    const account = accounts[index] || null;
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
     button.style.cssText = "min-width:0;min-height:66px;padding:8px 5px;border:1px solid #e3d7ef;border-radius:12px;background:#fff;color:#6126a2;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px";
+
     const name = document.createElement("span");
-    name.textContent = account.name || `الحساب ${index + 1}`;
+    name.textContent = account?.name || `الحساب ${index + 1}`;
     name.style.cssText = "font-size:13px;line-height:1.3";
+
     const address = document.createElement("span");
-    address.textContent = account.ipa || "";
+    address.textContent = account?.ipa || "غير مضاف";
     address.dir = "ltr";
     address.style.cssText = "max-width:100%;font-size:10px;line-height:1.3;font-weight:700;white-space:normal;overflow-wrap:anywhere";
+
+    if (!account) {
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+      button.style.cursor = "not-allowed";
+      button.style.opacity = ".55";
+      button.style.background = "#f4f1f7";
+      button.style.color = "#81788b";
+    } else {
+      button.addEventListener("click", () => {
+        selectedIndex = index;
+        updateAccount();
+      });
+    }
+
     button.append(name, address);
-    button.addEventListener("click", () => {
-      selectedIndex = index;
-      updateAccount();
-    });
     buttons.push(button);
     accountButtons.append(button);
-  });
-
-  if (!accounts.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "لا توجد حسابات إنستا باي مضافة حالياً.";
-    empty.style.cssText = "color:#665477;text-align:center;padding:12px";
-    card.append(heading, empty);
-  } else {
-    card.append(heading, description, accountButtons, accountPanel, openButton, note);
-    updateAccount();
   }
 
+  card.append(heading, description, accountButtons, accountPanel, openButton, note);
+  updateAccount();
   host.append(card);
 }
 
