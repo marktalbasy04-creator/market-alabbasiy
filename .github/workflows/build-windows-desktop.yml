@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [customer, admin]
+        app: [customer]
         arch: [win32, win64]
     defaults:
       run:
@@ -65,9 +65,9 @@ jobs:
         with:
           tag_name: desktop-build-${{ github.sha }}
           target_commitish: ${{ github.sha }}
-          name: "برامج العباسي ماركت للويندوز"
+          name: "برنامج العباسي ماركت للعملاء"
           body: |
-            ملفات تثبيت برنامج العملاء وبرنامج الإدارة.
+            ملفات تثبيت برنامج العملاء فقط.
             - win32 = Windows 32-bit (x86)
             - win64 = Windows 64-bit (x64)
             يتطلب التشغيل اتصالاً بالإنترنت.
