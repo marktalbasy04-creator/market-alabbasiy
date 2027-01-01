@@ -1,7 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
 let siteState = null;
-let isAdmin = false;
 let toastTimer = null;
 let refreshTimer = null;
 
@@ -66,23 +65,6 @@ async function api(url, options = {}) {
 
   if (!res.ok) throw new Error(data.error || "حدث خطأ في الاتصال");
   return data;
-}
-
-function openDialog(id) {
-  const dialog = $(id);
-  if (!dialog) return;
-  if (typeof dialog.showModal === "function") {
-    if (!dialog.open) dialog.showModal();
-  } else {
-    dialog.style.display = "block";
-  }
-}
-
-function closeDialog(id) {
-  const dialog = $(id);
-  if (!dialog) return;
-  if (typeof dialog.close === "function") dialog.close();
-  else dialog.style.display = "none";
 }
 
 function normalizeState(state) {
@@ -249,10 +231,6 @@ function addSectionPageStyles() {
     }
     .section-page-footer .section-page-previous {
       background:#e7edf6;color:#173b76;border:1px solid #d7e1ef;
-    }
-    .section-page-footer .section-page-admin {
-      background:linear-gradient(135deg,#6541a5,#8057c8);color:#fff;
-      box-shadow:0 5px 16px #6541a533;
     }
     @media(max-width:560px) {
       .section-page-header{min-height:68px;padding:10px 13px}
@@ -631,7 +609,7 @@ function render() {
         if (/^https?:\/\//i.test(locationUrl)) {
           window.location.href = locationUrl;
         } else {
-          showToast("رابط الموقع غير مضبوط. حدّثه من لوحة الإدارة.");
+          showToast("رابط الموقع غير مضبوط. يرجى التواصل مع المحل لتحديث الرابط.");
         }
         return;
       }
@@ -642,29 +620,6 @@ function render() {
     sections.append(wrap);
   });
 
-  // زر لوحة التحكم هو الزر السابع في صفحة الإدارة فقط.
-  // صفحة العملاء لا تنشئ هذا الزر إطلاقاً، حتى لو كانت هناك عناصر قديمة في DOM.
-  const isAdminPage = document.body.dataset.page === "admin" &&
-    (location.pathname === "/admin/" || location.pathname === "/admin");
-  if (isAdminPage) {
-    const adminWrap = document.createElement("div");
-    adminWrap.className = "admin-only-control";
-    const adminButton = document.createElement("button");
-    adminButton.type = "button";
-    adminButton.className = "section-button section-button--admin";
-    adminButton.innerHTML =
-      '<span class="symbol" aria-hidden="true">⚙️</span><span class="section-title">لوحة التحكم</span>';
-    adminButton.addEventListener("click", () => {
-      const url = new URL("/admin/", location.origin);
-      url.searchParams.set("panel", "1");
-      location.href = url.toString();
-    });
-    adminWrap.append(adminButton);
-    sections.append(adminWrap);
-  } else {
-    sections.querySelectorAll(".admin-only-control, .section-button--admin")
-      .forEach(element => element.remove());
-  }
 }
 
 function renderItem(item) {
@@ -983,478 +938,6 @@ function renderInstapay(host) {
 }
 /* أدوات لوحة التحكم */
 
-function editorButton(label, color, action) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-  button.style.cssText = `
-    min-height:40px;padding:8px 12px;border:0;border-radius:10px;
-    background:${color};color:#fff;font-weight:700;cursor:pointer;
-  `;
-  button.addEventListener("click", action);
-  return button;
-}
-
-function captureEditors() {
-  if (!$("buttonEditors")) return;
-
-  const updated = collectState();
-  siteState = normalizeState(updated);
-}
-
-function addSection() {
-  try {
-    captureEditors();
-
-    if (siteState.sections.length >= 30) {
-      showToast("وصلت للحد الأقصى وهو 30 قسماً");
-      return;
-    }
-
-    siteState.sections.push({
-      title: "قسم جديد",
-      icon: "🛍️",
-      type: "",
-      text: "",
-      items: []
-    });
-
-    renderEditors();
-    showToast("تمت إضافة قسم جديد");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-function deleteSection(index) {
-  try {
-    captureEditors();
-
-    if (siteState.sections.length <= 1) {
-      showToast("يجب الاحتفاظ بقسم واحد على الأقل");
-      return;
-    }
-
-    const sectionName = siteState.sections[index]?.title || "القسم";
-    if (!confirm(`هل تريد حذف "${sectionName}"؟`)) return;
-
-    siteState.sections.splice(index, 1);
-    renderEditors();
-    showToast("تم حذف القسم. اضغط حفظ التعديلات لتأكيد الحذف");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-function moveSection(index, direction) {
-  try {
-    captureEditors();
-
-    const target = index + direction;
-    if (target < 0 || target >= siteState.sections.length) return;
-
-    const sections = siteState.sections;
-    [sections[index], sections[target]] = [sections[target], sections[index]];
-
-    renderEditors();
-    showToast("تم تغيير ترتيب الأقسام. اضغط حفظ التعديلات");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-function renderEditors() {
-  $("editName").value = siteState.name || "";
-  $("editLogo").value = siteState.logo || "";
-  const logoPreview = $("storeLogoPreview");
-  if (logoPreview) {
-    const currentLogo = String(siteState.logo || "").trim();
-    if (/^https?:\/\//i.test(currentLogo) || /^data:image\//i.test(currentLogo)) {
-      logoPreview.src = currentLogo;
-      logoPreview.hidden = false;
-    } else {
-      logoPreview.removeAttribute("src");
-      logoPreview.hidden = true;
-    }
-  }
-  $("editSubtitle").value = siteState.subtitle || "";
-  $("editColor").value = siteState.color || "#174c91";
-
-  if ($("editCustomLine")) {
-    $("editCustomLine").value = siteState.customLine || "";
-  }
-
-  $("editWallets").value = (siteState.wallets || [])
-    .map(w => `${w.name} | ${w.number}`)
-    .join("\n");
-
-  $("editInstapay").value = (siteState.instapay || [])
-    .map(a => `${a.name} | ${a.ipa} | ${a.url || ""}`)
-    .join("\n");
-
-  const logoFileInput = $("editLogoFile");
-  const logoUploadButton = $("uploadStoreLogo");
-  if (logoUploadButton && !logoUploadButton.dataset.bound) {
-    logoUploadButton.dataset.bound = "1";
-    logoUploadButton.addEventListener("click", async () => {
-      const file = logoFileInput?.files?.[0];
-      if (!file) {
-        showToast("اختر صورة الشعار أولاً");
-        return;
-      }
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        showToast("اختر صورة JPG أو PNG أو WEBP فقط");
-        return;
-      }
-      if (file.size > 4 * 1024 * 1024) {
-        showToast("حجم الصورة أكبر من 4 ميجابايت");
-        return;
-      }
-      logoUploadButton.disabled = true;
-      logoUploadButton.textContent = "جارٍ رفع الشعار...";
-      try {
-        const image = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
-          reader.readAsDataURL(file);
-        });
-        const result = await api("/api/admin/upload", {
-          method: "POST",
-          body: JSON.stringify({ image })
-        });
-        if (!result.url) throw new Error("لم يرجع الخادم رابط الصورة");
-        $("editLogo").value = result.url;
-        if (logoPreview) {
-          logoPreview.src = result.url;
-          logoPreview.hidden = false;
-        }
-        logoFileInput.value = "";
-        showToast("تم رفع الشعار. اضغط حفظ التعديلات لتفعيله");
-      } catch (error) {
-        showToast(error.message);
-      } finally {
-        logoUploadButton.disabled = false;
-        logoUploadButton.textContent = "رفع صورة الشعار";
-      }
-    });
-  }
-
-  const editors = $("buttonEditors");
-  editors.innerHTML = "";
-
-  /* إعدادات رقم الدليفري */
-
-  const deliveryBox = document.createElement("div");
-  deliveryBox.style.cssText = `
-    padding:15px;margin:12px 0 18px;border:1px solid #dce9f8;
-    border-radius:15px;background:#f5f9ff;direction:rtl;
-  `;
-
-  const deliveryHeading = document.createElement("h4");
-  deliveryHeading.textContent = "🛵 بيانات الدليفري";
-  deliveryHeading.style.cssText =
-    "margin:0 0 10px;color:#06377f;font-size:16px";
-
-  const deliveryLabel = document.createElement("label");
-  deliveryLabel.textContent = "رقم واتساب واتصال الدليفري";
-  deliveryLabel.style.cssText =
-    "display:block;margin-bottom:7px;font-weight:700";
-
-  const deliveryInput = document.createElement("input");
-  deliveryInput.id = "editDeliveryPhone";
-  deliveryInput.type = "tel";
-  deliveryInput.inputMode = "numeric";
-  deliveryInput.maxLength = 11;
-  deliveryInput.placeholder = "01006760999";
-  deliveryInput.value = siteState.deliveryPhone || DEFAULT_DELIVERY_PHONE;
-  deliveryInput.style.cssText = `
-    width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;
-    border:1px solid #cbd9eb;border-radius:11px;background:#fff;
-    font-size:17px;direction:ltr;text-align:right;
-  `;
-
-  const deliveryNote = document.createElement("p");
-  deliveryNote.textContent =
-    "اكتب رقم موبايل مصري مكوّن من 11 رقمًا ويبدأ بـ 01. سيتم استخدامه لزرّي واتساب والاتصال في قسم الدليفري فقط.";
-  deliveryNote.style.cssText =
-    "margin:8px 0 0;color:#64748b;font-size:12px;line-height:1.8";
-
-  deliveryBox.append(
-    deliveryHeading,
-    deliveryLabel,
-    deliveryInput,
-    deliveryNote
-  );
-  editors.append(deliveryBox);
-
-  const topControls = document.createElement("div");
-  topControls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px";
-
-  topControls.append(
-    editorButton("＋ إضافة قسم جديد", "#16734a", addSection)
-  );
-
-  const count = document.createElement("span");
-  count.textContent = `${siteState.sections.length} قسم`;
-  count.style.cssText = "align-self:center;color:#64748b;font-weight:700";
-  topControls.append(count);
-  editors.append(topControls);
-
-  siteState.sections.forEach((section, index) => {
-    const box = document.createElement("div");
-    box.className = "edit-section";
-
-    const h = document.createElement("h4");
-    h.textContent = `القسم ${index + 1}`;
-    box.append(h);
-
-    const controls = document.createElement("div");
-    controls.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px";
-
-    controls.append(
-      editorButton("↑ لأعلى", "#315b91", () => moveSection(index, -1)),
-      editorButton("↓ لأسفل", "#315b91", () => moveSection(index, 1)),
-      editorButton("حذف القسم", "#bd2938", () => deleteSection(index))
-    );
-    box.append(controls);
-
-    const title = document.createElement("input");
-    title.placeholder = "اسم القسم";
-    title.value = index === 1 ? "الحاج خالد العباسي" : (section.title || "");
-    title.dataset.field = "title";
-
-    const icon = document.createElement("input");
-    icon.placeholder = "رمز أو إيموجي";
-    icon.value = section.icon || "";
-    icon.dataset.field = "icon";
-
-    const type = document.createElement("select");
-    type.innerHTML =
-      '<option value="">قسم عادي</option><option value="delivery">دليفري</option><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option>';
-    type.value = section.type || "";
-    type.dataset.field = "type";
-
-    const textArea = document.createElement("textarea");
-    textArea.placeholder = "وصف القسم";
-    textArea.value = section.text || "";
-    textArea.dataset.field = "text";
-
-    const items = document.createElement("textarea");
-    items.rows = 5;
-    items.placeholder = 'محتوى القسم بصيغة JSON: [{"text":"نص","url":"https://example.com","label":"فتح الرابط"}]';
-    items.value = JSON.stringify(section.items || [], null, 2);
-    items.dataset.field = "items";
-
-    const fileLabel = document.createElement("label");
-    fileLabel.textContent = "اختيار صور من الموبايل";
-
-    const fileInput = document.createElement("input");
-    fileInput.type = "file";
-    fileInput.accept = "image/jpeg,image/png,image/webp";
-    fileInput.multiple = true;
-
-    const uploadButton = document.createElement("button");
-    uploadButton.type = "button";
-    uploadButton.className = "small-action";
-    uploadButton.textContent = "رفع الصور للقسم";
-
-    uploadButton.addEventListener("click", async () => {
-      const files = Array.from(fileInput.files);
-
-      if (!files.length) {
-        showToast("اختر صورة أولاً");
-        return;
-      }
-
-      uploadButton.disabled = true;
-      uploadButton.textContent = "جارٍ رفع الصور...";
-
-      try {
-        const currentItems = JSON.parse(items.value || "[]");
-        if (!Array.isArray(currentItems)) {
-          throw new Error("محتوى القسم غير صحيح");
-        }
-
-        for (const file of files) {
-          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            throw new Error("اختر صور JPG أو PNG أو WEBP فقط");
-          }
-
-          if (file.size > 4 * 1024 * 1024) {
-            throw new Error("حجم الصورة أكبر من 4 ميجابايت");
-          }
-
-          const image = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
-            reader.readAsDataURL(file);
-          });
-
-          const result = await api("/api/admin/upload", {
-            method: "POST",
-            body: JSON.stringify({ image })
-          });
-
-          if (!result.url) throw new Error("لم يرجع الخادم رابط الصورة");
-
-          currentItems.push({
-            text: "",
-            image: result.url,
-            alt: file.name
-          });
-        }
-
-        items.value = JSON.stringify(currentItems, null, 2);
-        fileInput.value = "";
-        showToast("تم رفع الصور. اضغط حفظ التعديلات");
-      } catch (error) {
-        showToast(error.message);
-      } finally {
-        uploadButton.disabled = false;
-        uploadButton.textContent = "رفع الصور للقسم";
-      }
-    });
-
-    const isLocationSection = (section.title || "").trim() === "الموقع";
-    if (isLocationSection) {
-      const locationLabel = document.createElement("label");
-      locationLabel.textContent = "رابط الموقع على خرائط Google";
-      locationLabel.style.cssText = "display:block;margin:12px 0 7px;font-weight:800;color:#173b76";
-      const locationInput = document.createElement("input");
-      locationInput.type = "url";
-      locationInput.inputMode = "url";
-      locationInput.placeholder = "الصق رابط Google Maps هنا";
-      locationInput.value = section.url || "https://maps.app.goo.gl/iLLJZ8vXsNZyyCQWA";
-      locationInput.dataset.field = "url";
-      locationInput.style.cssText = "width:100%;box-sizing:border-box;min-height:49px;padding:11px 12px;border:1px solid #cbd9eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;font-size:15px";
-      [title, icon, type, textArea, items, fileLabel, fileInput, uploadButton].forEach(el => { el.hidden = true; });
-      box.append(locationLabel, locationInput);
-    } else {
-      box.append(title, icon, type, textArea, items, fileLabel, fileInput, uploadButton);
-    }
-    editors.append(box);
-  });
-}
-
-function collectState() {
-  const updated = {
-    ...siteState,
-    name: $("editName").value.trim(),
-    logo: $("editLogo").value.trim(),
-    subtitle: $("editSubtitle").value.trim(),
-    color: $("editColor").value,
-    customLine: $("editCustomLine")
-      ? $("editCustomLine").value.trim()
-      : siteState.customLine || ""
-  };
-
-  const deliveryInput = $("editDeliveryPhone");
-  const deliveryPhone = deliveryInput
-    ? deliveryInput.value.replace(/\s/g, "")
-    : siteState.deliveryPhone || DEFAULT_DELIVERY_PHONE;
-
-  if (!/^01\d{9}$/.test(deliveryPhone)) {
-    throw new Error("رقم الدليفري يجب أن يكون 11 رقمًا ويبدأ بـ 01");
-  }
-
-  updated.deliveryPhone = deliveryPhone;
-
-  const walletLines = $("editWallets").value
-    .split("\n")
-    .map(line => line.trim())
-    .filter(Boolean);
-
-  updated.wallets = walletLines.map((line, index) => {
-    const parts = line.split("|");
-    const name = (parts[0] || "").trim();
-    const number = (parts[1] || "").replace(/\s/g, "");
-
-    if (!name || !/^01\d{9}$/.test(number)) {
-      throw new Error(`بيانات المحفظة في السطر ${index + 1} غير صحيحة`);
-    }
-
-    return { name, number };
-  });
-
-  updated.instapay = $("editInstapay").value
-    .split("\n")
-    .map(line => {
-      const parts = line.split("|");
-      return {
-        name: (parts[0] || "").trim(),
-        ipa: (parts[1] || "").trim(),
-        url: (parts[2] || "").trim()
-      };
-    })
-    .filter(a => a.name || a.ipa || a.url);
-
-  updated.sections = [];
-
-  document.querySelectorAll(".edit-section").forEach((box, index) => {
-    const get = field => box.querySelector(`[data-field="${field}"]`);
-
-    let items;
-    try {
-      items = JSON.parse(get("items").value || "[]");
-    } catch {
-      throw new Error(`صيغة محتوى القسم ${index + 1} غير صحيحة`);
-    }
-
-    if (!Array.isArray(items)) {
-      throw new Error(`محتوى القسم ${index + 1} يجب أن يكون قائمة`);
-    }
-
-    const sectionTitle = get("title").value.trim();
-    const sectionData = {
-      title: sectionTitle,
-      icon: get("icon").value.trim(),
-      type: get("type").value,
-      text: get("text").value.trim(),
-      items
-    };
-    if (sectionTitle === "الموقع") {
-      const locationUrl = (get("url")?.value || "").trim();
-      if (!/^https?:\/\//i.test(locationUrl)) {
-        throw new Error("الصق رابط موقع صحيح يبدأ بـ https:// أو http://");
-      }
-      sectionData.url = locationUrl;
-    } else if (get("url")) {
-      sectionData.url = get("url").value.trim();
-    }
-    updated.sections.push(sectionData);
-  });
-
-  if (updated.sections.length < 1 || updated.sections.length > 30) {
-    throw new Error("يجب أن يكون عدد الأقسام من 1 إلى 30");
-  }
-
-  if (updated.sections.some(section => !section.title)) {
-    throw new Error("اكتب اسمًا لكل قسم قبل الحفظ");
-  }
-
-  return updated;
-}
-
-async function saveState() {
-  try {
-    const updated = normalizeState(collectState());
-
-    await api("/api/admin/state", {
-      method: "PUT",
-      body: JSON.stringify({ state: updated })
-    });
-
-    siteState = normalizeState(updated);
-    render();
-    renderEditors();
-    showToast("تم حفظ التعديلات بنجاح");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
 async function loadState() {
   try {
     const data = await api("/api/state");
@@ -1469,97 +952,11 @@ async function loadState() {
   }
 }
 
-async function login(event) {
-  event.preventDefault();
-  const password = $("loginPassword").value;
-
-  try {
-    await api("/api/login", {
-      method: "POST",
-      body: JSON.stringify({ password })
-    });
-
-    isAdmin = true;
-    closeDialog("loginDialog");
-    $("loginPassword").value = "";
-    renderEditors();
-    openDialog("adminDialog");
-    showToast("تم تسجيل الدخول");
-  } catch (error) {
-    if ($("loginError")) $("loginError").textContent = error.message;
-    else showToast(error.message);
-  }
-}
-
-async function changePassword() {
-  const password = $("newPassword").value.trim();
-
-  if (password.length < 6) {
-    showToast("كلمة المرور يجب ألا تقل عن 6 أحرف");
-    return;
-  }
-
-  try {
-    await api("/api/admin/password", {
-      method: "POST",
-      body: JSON.stringify({ password })
-    });
-    $("newPassword").value = "";
-    showToast("تم تغيير كلمة المرور بنجاح");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-async function logout() {
-  try {
-    await api("/api/logout", { method: "POST" });
-    isAdmin = false;
-    closeDialog("adminDialog");
-    showToast("تم تسجيل الخروج");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-function setupEvents() {
-  // لا نعرض أي زر لوحة تحكم في صفحة العملاء أو صفحة الحاج خالد.
-  // دخول الإدارة متاح من الرابط المستقل /admin/?panel=1 فقط.
-  if (document.body.dataset.page === "admin" && (location.pathname === "/admin/" || location.pathname === "/admin") && new URLSearchParams(location.search).get("panel") === "1") {
-    if (isAdmin) {
-      renderEditors();
-      openDialog("adminDialog");
-    } else {
-      if ($("loginError")) $("loginError").textContent = "";
-      openDialog("loginDialog");
-    }
-  }
-
-  $("loginForm")?.addEventListener("submit", login);
-
-  $("adminForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    saveState();
-  });
-
-  $("changePasswordButton")?.addEventListener("click", changePassword);
-  $("logoutButton")?.addEventListener("click", logout);
-
-  $("loginDialog")?.addEventListener("click", event => {
-    if (event.target === $("loginDialog")) closeDialog("loginDialog");
-  });
-
-  $("adminDialog")?.addEventListener("click", event => {
-    if (event.target === $("adminDialog")) closeDialog("adminDialog");
-  });
-}
-
 function startRefresh() {
   clearInterval(refreshTimer);
 
   refreshTimer = setInterval(async () => {
-    if (isAdmin) return;
-
+  
     try {
       const data = await api("/api/state");
       const updated = normalizeState(data.state || defaultState);
@@ -1580,19 +977,15 @@ function setupInstallButton() {
   // تسجيل Service Worker ضروري لإتاحة تثبيت الموقع كتطبيق ويب.
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      const isAdminPage = location.pathname.startsWith("/admin/");
-      const workerPath = isAdminPage ? "/admin/service-worker.js" : "/service-worker.js";
-      const workerScope = isAdminPage ? "/admin/" : "/";
-      navigator.serviceWorker.register(workerPath, { scope: workerScope }).catch(() => {});
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch(() => {});
     }, { once: true });
   }
 
-  // إظهار زر التثبيت في صفحة العملاء وصفحة الإدارة كلٌّ باسم تطبيقه.
+  // زر تثبيت صفحة العملاء فقط.
   const button = document.createElement("button");
   button.id = "installPageButton";
   button.type = "button";
-  const isAdminPage = location.pathname.startsWith("/admin/");
-  const installLabel = isAdminPage ? "تثبيت إدارة العباسي" : "تثبيت العباسي ماركت";
+  const installLabel = "تثبيت العباسي ماركت";
   button.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1">↓</span><span>' + installLabel + '</span>';
   button.setAttribute("aria-label", installLabel);
   button.style.cssText = [
@@ -1661,17 +1054,16 @@ function setupInstallButton() {
   window.addEventListener("appinstalled", () => {
     button.hidden = true;
     deferredInstallPrompt = null;
-    showToast(isAdminPage ? "تم تثبيت إدارة العباسي بنجاح" : "تم تثبيت العباسي ماركت بنجاح");
+    showToast("تم تثبيت العباسي ماركت بنجاح");
   });
 }
 
 
 
 document.addEventListener("DOMContentLoaded", async () => {
-  setupEvents();
   setupSectionPageHistory();
   setupInstallButton();
   await loadState();
-  // لا نعرض طلب كلمة المرور تلقائياً؛ المستخدم يضغط زر لوحة التحكم أولاً.
+  // تحميل بيانات صفحة العملاء ثم تحديثها تلقائياً.
   startRefresh();
 });
