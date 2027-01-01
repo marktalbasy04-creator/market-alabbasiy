@@ -11,8 +11,17 @@ import android.content.Intent;
 import android.net.Uri;
 
 public class MainActivity extends Activity {
-    private static final String ADMIN_URL = "https://market-alabbasiy.vercel.app/admin/";
+    // Open the same explicit administration entry point used by the website.
+    private static final String ADMIN_URL = "https://market-alabbasiy.vercel.app/admin/?panel=1";
     private WebView webView;
+
+    private boolean isStoreDomain(Uri uri) {
+        String host = uri.getHost();
+        if (host == null) return false;
+        host = host.toLowerCase();
+        return host.equals("market-alabbasiy.vercel.app")
+                || host.equals("market-alabbasiy-gqlcnjswq-market-alabassy.vercel.app");
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +34,7 @@ public class MainActivity extends Activity {
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setLoadsImagesAutomatically(true);
         webView.getSettings().setSupportZoom(false);
+        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
@@ -33,7 +43,19 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("market-alabbasiy.vercel.app".equalsIgnoreCase(uri.getHost())) {
+                if ("https".equalsIgnoreCase(uri.getScheme()) && isStoreDomain(uri)) {
+                    return false;
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) { }
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Uri uri = Uri.parse(url);
+                if ("https".equalsIgnoreCase(uri.getScheme()) && isStoreDomain(uri)) {
                     return false;
                 }
                 try {
@@ -44,7 +66,9 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
+            if (webView.restoreState(savedInstanceState) == null) {
+                webView.loadUrl(ADMIN_URL);
+            }
         } else {
             webView.loadUrl(ADMIN_URL);
         }
